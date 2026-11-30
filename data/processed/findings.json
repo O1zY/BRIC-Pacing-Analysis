@@ -1,0 +1,1099 @@
+{
+  "dataset": {
+    "rowers": 816,
+    "races": 38,
+    "years": [
+      2018,
+      2023,
+      2024,
+      2025
+    ],
+    "categories": [
+      "Lwt Men",
+      "Lwt Women",
+      "Men",
+      "Sixth Form Boys",
+      "Sixth Form Girls",
+      "U23 Lwt Men",
+      "U23 Lwt Women",
+      "U23 Men",
+      "U23 Women",
+      "Women"
+    ],
+    "races_min_field": 32
+  },
+  "leader_conversion": {
+    "n_races": 32,
+    "leader_won_500m_pct": 65.6,
+    "leader_won_500m_n": 21,
+    "leader_won_1000m_pct": 75.0,
+    "leader_won_1000m_n": 24,
+    "leader_won_1500m_pct": 87.5,
+    "leader_won_1500m_n": 28,
+    "winner_pos_500m_dist": {
+      "1": 21,
+      "2": 6,
+      "3": 4,
+      "4": 1
+    },
+    "winner_top3_at_500m_pct": 96.9,
+    "wire_to_wire_pct": 62.5,
+    "median_winner_pos_500m": 1.0,
+    "worst_winner_pos_500m": {
+      "race_id": "2018 Sixth Form Girls",
+      "winner": "Vwaire Obukohwo",
+      "winner_pos_500m": 4,
+      "field_size": 51
+    }
+  },
+  "checkpoint_rank_correlation": {
+    "500m": 0.845,
+    "1000m": 0.935,
+    "1500m": 0.971,
+    "split_vs_finish_r": {
+      "0-500m": 0.954,
+      "500-1000m": 0.992,
+      "1000-1500m": 0.991,
+      "1500-2000m": 0.969
+    }
+  },
+  "win_probability": [
+    {
+      "checkpoint": "500m",
+      "position": 1,
+      "n": 34,
+      "p_win": 61.8,
+      "p_podium": 88.2
+    },
+    {
+      "checkpoint": "500m",
+      "position": 2,
+      "n": 33,
+      "p_win": 18.2,
+      "p_podium": 69.7
+    },
+    {
+      "checkpoint": "500m",
+      "position": 3,
+      "n": 35,
+      "p_win": 11.4,
+      "p_podium": 57.1
+    },
+    {
+      "checkpoint": "500m",
+      "position": 4,
+      "n": 29,
+      "p_win": 3.4,
+      "p_podium": 44.8
+    },
+    {
+      "checkpoint": "500m",
+      "position": 5,
+      "n": 32,
+      "p_win": 0.0,
+      "p_podium": 9.4
+    },
+    {
+      "checkpoint": "1000m",
+      "position": 1,
+      "n": 32,
+      "p_win": 75.0,
+      "p_podium": 100.0
+    },
+    {
+      "checkpoint": "1000m",
+      "position": 2,
+      "n": 32,
+      "p_win": 18.8,
+      "p_podium": 90.6
+    },
+    {
+      "checkpoint": "1000m",
+      "position": 3,
+      "n": 32,
+      "p_win": 6.2,
+      "p_podium": 62.5
+    },
+    {
+      "checkpoint": "1000m",
+      "position": 4,
+      "n": 32,
+      "p_win": 0.0,
+      "p_podium": 37.5
+    },
+    {
+      "checkpoint": "1000m",
+      "position": 5,
+      "n": 33,
+      "p_win": 0.0,
+      "p_podium": 0.0
+    },
+    {
+      "checkpoint": "1500m",
+      "position": 1,
+      "n": 32,
+      "p_win": 87.5,
+      "p_podium": 100.0
+    },
+    {
+      "checkpoint": "1500m",
+      "position": 2,
+      "n": 32,
+      "p_win": 9.4,
+      "p_podium": 96.9
+    },
+    {
+      "checkpoint": "1500m",
+      "position": 3,
+      "n": 32,
+      "p_win": 3.1,
+      "p_podium": 78.1
+    },
+    {
+      "checkpoint": "1500m",
+      "position": 4,
+      "n": 33,
+      "p_win": 0.0,
+      "p_podium": 21.2
+    },
+    {
+      "checkpoint": "1500m",
+      "position": 5,
+      "n": 33,
+      "p_win": 0.0,
+      "p_podium": 6.1
+    }
+  ],
+  "position_changes": {
+    "500-1000m": {
+      "mean_places_moved": 2.28,
+      "mean_pct_of_field_moved": 5.7,
+      "pct_rowers_changed_position": 70.9
+    },
+    "1000-1500m": {
+      "mean_places_moved": 1.3,
+      "mean_pct_of_field_moved": 3.3,
+      "pct_rowers_changed_position": 59.7
+    },
+    "1500-2000m": {
+      "mean_places_moved": 1.34,
+      "mean_pct_of_field_moved": 3.4,
+      "pct_rowers_changed_position": 58.7
+    },
+    "podium_from_outside_top3_at_500m_pct": 24.7,
+    "podium_from_outside_top3_at_1500m_pct": 9.3
+  },
+  "pacing_profiles": {
+    "all": [
+      97.25,
+      100.32,
+      101.62,
+      100.81
+    ],
+    "tier": {
+      "Top quarter": [
+        98.83,
+        100.4,
+        100.9,
+        99.88
+      ],
+      "Middle half": [
+        97.32,
+        100.17,
+        101.59,
+        100.93
+      ],
+      "Bottom quarter": [
+        95.46,
+        100.52,
+        102.43,
+        101.59
+      ]
+    },
+    "age_group": {
+      "Senior": [
+        97.91,
+        100.4,
+        101.37,
+        100.32
+      ],
+      "Sixth Form": [
+        96.42,
+        100.29,
+        101.94,
+        101.35
+      ],
+      "U23": [
+        97.2,
+        100.16,
+        101.6,
+        101.03
+      ]
+    },
+    "sex": {
+      "Men": [
+        97.4,
+        100.22,
+        101.52,
+        100.86
+      ],
+      "Women": [
+        97.0,
+        100.49,
+        101.77,
+        100.74
+      ]
+    },
+    "weight": {
+      "Lightweight": [
+        97.72,
+        99.98,
+        101.19,
+        101.11
+      ],
+      "Openweight": [
+        97.2,
+        100.36,
+        101.67,
+        100.78
+      ]
+    },
+    "archetype": {
+      "Build & sprint": [
+        100.69,
+        100.93,
+        100.5,
+        97.88
+      ],
+      "Classic U": [
+        97.4,
+        101.31,
+        102.2,
+        99.08
+      ],
+      "Even": [
+        99.57,
+        99.7,
+        100.02,
+        100.7
+      ],
+      "Fly & die": [
+        95.92,
+        99.75,
+        101.86,
+        102.47
+      ]
+    },
+    "winners": [
+      99.15,
+      100.41,
+      100.6,
+      99.85
+    ],
+    "by_year_winners": {
+      "2018": [
+        100.28,
+        100.52,
+        100.53,
+        98.69
+      ],
+      "2023": [
+        98.28,
+        100.25,
+        100.67,
+        100.83
+      ],
+      "2024": [
+        98.82,
+        100.51,
+        100.73,
+        99.92
+      ],
+      "2025": [
+        98.91,
+        100.29,
+        100.45,
+        100.35
+      ]
+    }
+  },
+  "archetypes": {
+    "n_rowers": 802,
+    "table": [
+      {
+        "archetype": "Classic U",
+        "n": 224,
+        "mean_finish_pctile": 0.534,
+        "podium_rate": 0.089,
+        "mean_gap_to_winner": 14.361,
+        "share_pct": 27.93
+      },
+      {
+        "archetype": "Fly & die",
+        "n": 405,
+        "mean_finish_pctile": 0.559,
+        "podium_rate": 0.074,
+        "mean_gap_to_winner": 13.642,
+        "share_pct": 50.499
+      },
+      {
+        "archetype": "Build & sprint",
+        "n": 97,
+        "mean_finish_pctile": 0.343,
+        "podium_rate": 0.216,
+        "mean_gap_to_winner": 9.037,
+        "share_pct": 12.095
+      },
+      {
+        "archetype": "Even",
+        "n": 76,
+        "mean_finish_pctile": 0.284,
+        "podium_rate": 0.342,
+        "mean_gap_to_winner": 7.033,
+        "share_pct": 9.476
+      }
+    ],
+    "mix": {
+      "tier": {
+        "Top quarter": {
+          "Classic U": 24.5,
+          "Fly & die": 34.3,
+          "Build & sprint": 22.7,
+          "Even": 18.5
+        },
+        "Middle half": {
+          "Classic U": 27.6,
+          "Fly & die": 55.5,
+          "Build & sprint": 8.4,
+          "Even": 8.4
+        },
+        "Bottom quarter": {
+          "Classic U": 32.0,
+          "Fly & die": 58.3,
+          "Build & sprint": 7.8,
+          "Even": 1.9
+        }
+      },
+      "age_group": {
+        "Senior": {
+          "Classic U": 27.8,
+          "Fly & die": 43.6,
+          "Build & sprint": 18.4,
+          "Even": 10.2
+        },
+        "Sixth Form": {
+          "Classic U": 29.9,
+          "Fly & die": 57.4,
+          "Build & sprint": 5.0,
+          "Even": 7.7
+        },
+        "U23": {
+          "Classic U": 23.6,
+          "Fly & die": 55.3,
+          "Build & sprint": 9.8,
+          "Even": 11.4
+        }
+      },
+      "sex": {
+        "Men": {
+          "Classic U": 28.7,
+          "Fly & die": 49.5,
+          "Build & sprint": 11.8,
+          "Even": 10.0
+        },
+        "Women": {
+          "Classic U": 26.7,
+          "Fly & die": 52.1,
+          "Build & sprint": 12.5,
+          "Even": 8.6
+        }
+      },
+      "weight": {
+        "Lightweight": {
+          "Classic U": 16.4,
+          "Fly & die": 58.9,
+          "Build & sprint": 9.6,
+          "Even": 15.1
+        },
+        "Openweight": {
+          "Classic U": 29.1,
+          "Fly & die": 49.7,
+          "Build & sprint": 12.3,
+          "Even": 8.9
+        }
+      }
+    },
+    "kruskal_H": 83.82,
+    "kruskal_p": 4.639009421758726e-18
+  },
+  "start_effect": {
+    "start_vs_pctile_rho": 0.462,
+    "start_p": 9.520622781683896e-44,
+    "sprint_vs_pctile_rho": -0.102,
+    "sprint_p": 0.0038918003790721924,
+    "cv_vs_pctile_rho": 0.436,
+    "cv_p": 1.42652510506156e-38,
+    "by_start_bin": {
+      "Slower than mid": {
+        "n": 62,
+        "mean_pctile": 0.358
+      },
+      "0-1%": {
+        "n": 111,
+        "mean_pctile": 0.294
+      },
+      "1-2%": {
+        "n": 135,
+        "mean_pctile": 0.422
+      },
+      "2-3%": {
+        "n": 119,
+        "mean_pctile": 0.435
+      },
+      "3-5%": {
+        "n": 164,
+        "mean_pctile": 0.556
+      },
+      ">5%": {
+        "n": 211,
+        "mean_pctile": 0.692
+      }
+    }
+  },
+  "stroke_rate": {
+    "n": 816,
+    "mean_by_segment": [
+      31.2,
+      29.8,
+      29.8,
+      31.3
+    ],
+    "by_tier": {
+      "Top quarter": [
+        32.0,
+        30.7,
+        30.9,
+        33.0
+      ],
+      "Middle half": [
+        31.0,
+        29.7,
+        29.6,
+        31.0
+      ],
+      "Bottom quarter": [
+        30.8,
+        29.1,
+        29.1,
+        30.0
+      ]
+    },
+    "by_sex": {
+      "Men": [
+        31.5,
+        30.1,
+        30.2,
+        31.8
+      ],
+      "Women": [
+        30.8,
+        29.3,
+        29.3,
+        30.6
+      ]
+    },
+    "by_age": {
+      "Senior": [
+        32.0,
+        30.7,
+        30.8,
+        32.6
+      ],
+      "Sixth Form": [
+        30.3,
+        28.7,
+        28.7,
+        29.8
+      ],
+      "U23": [
+        31.0,
+        29.5,
+        29.6,
+        31.0
+      ]
+    },
+    "mean_rate_lift": 1.5,
+    "rate_lift_by_tier": {
+      "Top quarter": 2.3,
+      "Middle half": 1.4,
+      "Bottom quarter": 0.9
+    },
+    "mid_rate_vs_pctile_rho": -0.252,
+    "mid_rate_p": 2.8086360643619474e-13,
+    "lift_vs_pctile_rho": -0.229,
+    "lift_p": 3.8106329553112985e-11,
+    "m_per_stroke_by_tier": {
+      "Top quarter": 9.77,
+      "Middle half": 9.49,
+      "Bottom quarter": 8.74
+    }
+  },
+  "winning_times": {
+    "winners": [
+      {
+        "year": 2018,
+        "category": "Lwt Men",
+        "name": "Zak Lee-Green",
+        "club": "GB Rowing Team",
+        "finish": 372.5,
+        "field_size": 19,
+        "split1": 94.3,
+        "split2": 94.5,
+        "split3": 93.7,
+        "split4": 90.1,
+        "finish_fmt": "6:12.5"
+      },
+      {
+        "year": 2023,
+        "category": "Lwt Men",
+        "name": "Antoine Brignone",
+        "club": "REGATTA BIRGU MALTA",
+        "finish": 397.0,
+        "field_size": 10,
+        "split1": 97.8,
+        "split2": 99.0,
+        "split3": 99.4,
+        "split4": 100.9,
+        "finish_fmt": "6:37.0"
+      },
+      {
+        "year": 2024,
+        "category": "Lwt Men",
+        "name": "Samuel Chard",
+        "club": "Army Indoor Rowing Team",
+        "finish": 405.2,
+        "field_size": 9,
+        "split1": 99.2,
+        "split2": 102.3,
+        "split3": 101.9,
+        "split4": 101.7,
+        "finish_fmt": "6:45.2"
+      },
+      {
+        "year": 2025,
+        "category": "Lwt Men",
+        "name": "Ollie Coulson",
+        "club": "Britannia Royal Naval College + Mad Team IRC",
+        "finish": 395.6,
+        "field_size": 3,
+        "split1": 99.0,
+        "split2": 99.2,
+        "split3": 99.4,
+        "split4": 98.1,
+        "finish_fmt": "6:35.6"
+      },
+      {
+        "year": 2018,
+        "category": "Lwt Women",
+        "name": "Imogen Grant",
+        "club": "GB Rowing Team",
+        "finish": 424.2,
+        "field_size": 9,
+        "split1": 106.6,
+        "split2": 106.5,
+        "split3": 106.5,
+        "split4": 104.7,
+        "finish_fmt": "7:04.2"
+      },
+      {
+        "year": 2023,
+        "category": "Lwt Women",
+        "name": "Alyssa Basinger",
+        "club": "Warwick University Boat Club",
+        "finish": 444.5,
+        "field_size": 6,
+        "split1": 107.1,
+        "split2": 110.1,
+        "split3": 112.1,
+        "split4": 115.2,
+        "finish_fmt": "7:24.5"
+      },
+      {
+        "year": 2024,
+        "category": "Lwt Women",
+        "name": "Alyssa Basinger",
+        "club": NaN,
+        "finish": 435.6,
+        "field_size": 7,
+        "split1": 106.2,
+        "split2": 108.1,
+        "split3": 109.7,
+        "split4": 111.6,
+        "finish_fmt": "7:15.6"
+      },
+      {
+        "year": 2025,
+        "category": "Lwt Women",
+        "name": "Catherine Jackson",
+        "club": "Worcester Rowing Club",
+        "finish": 450.5,
+        "field_size": 2,
+        "split1": 108.9,
+        "split2": 111.5,
+        "split3": 115.0,
+        "split4": 115.1,
+        "finish_fmt": "7:30.5"
+      },
+      {
+        "year": 2018,
+        "category": "Men",
+        "name": "Mohamed Sbihi",
+        "club": "GB Rowing Team",
+        "finish": 345.5,
+        "field_size": 124,
+        "split1": 88.0,
+        "split2": 87.4,
+        "split3": 86.7,
+        "split4": 83.4,
+        "finish_fmt": "5:45.5"
+      },
+      {
+        "year": 2023,
+        "category": "Men",
+        "name": "Jamie Board",
+        "club": NaN,
+        "finish": 369.0,
+        "field_size": 30,
+        "split1": 91.1,
+        "split2": 92.1,
+        "split3": 91.9,
+        "split4": 93.9,
+        "finish_fmt": "6:09.0"
+      },
+      {
+        "year": 2024,
+        "category": "Men",
+        "name": "Josh Knight",
+        "club": "Minerva",
+        "finish": 347.6,
+        "field_size": 42,
+        "split1": 85.9,
+        "split2": 87.8,
+        "split3": 87.3,
+        "split4": 86.6,
+        "finish_fmt": "5:47.6"
+      },
+      {
+        "year": 2025,
+        "category": "Men",
+        "name": "Tobias Schr\u00f6der",
+        "club": "GB Rowing Team",
+        "finish": 347.9,
+        "field_size": 37,
+        "split1": 86.8,
+        "split2": 87.4,
+        "split3": 87.2,
+        "split4": 86.5,
+        "finish_fmt": "5:47.9"
+      },
+      {
+        "year": 2018,
+        "category": "Sixth Form Boys",
+        "name": "Adam Stephenson",
+        "club": "Twickenham Rowing Club",
+        "finish": 368.2,
+        "field_size": 67,
+        "split1": 92.5,
+        "split2": 92.4,
+        "split3": 91.0,
+        "split4": 92.3,
+        "finish_fmt": "6:08.2"
+      },
+      {
+        "year": 2023,
+        "category": "Sixth Form Boys",
+        "name": "Elliot Donavan-Davies",
+        "club": "Hartpury College",
+        "finish": 366.1,
+        "field_size": 34,
+        "split1": 89.1,
+        "split2": 93.2,
+        "split3": 93.0,
+        "split4": 90.9,
+        "finish_fmt": "6:06.1"
+      },
+      {
+        "year": 2024,
+        "category": "Sixth Form Boys",
+        "name": "Louis Sheasby",
+        "club": "Hartpury University and College Boat Club",
+        "finish": 381.6,
+        "field_size": 32,
+        "split1": 95.0,
+        "split2": 96.6,
+        "split3": 96.6,
+        "split4": 93.5,
+        "finish_fmt": "6:21.6"
+      },
+      {
+        "year": 2025,
+        "category": "Sixth Form Boys",
+        "name": "Thomas Pakulis",
+        "club": "Lea Rowing Club",
+        "finish": 369.6,
+        "field_size": 27,
+        "split1": 92.5,
+        "split2": 92.2,
+        "split3": 91.3,
+        "split4": 93.6,
+        "finish_fmt": "6:09.6"
+      },
+      {
+        "year": 2018,
+        "category": "Sixth Form Girls",
+        "name": "Vwaire Obukohwo",
+        "club": "Twickenham Rowing Club",
+        "finish": 431.6,
+        "field_size": 51,
+        "split1": 109.5,
+        "split2": 108.6,
+        "split3": 107.9,
+        "split4": 105.6,
+        "finish_fmt": "7:11.6"
+      },
+      {
+        "year": 2023,
+        "category": "Sixth Form Girls",
+        "name": "Millie Hurrell",
+        "club": "Hartpury College",
+        "finish": 429.4,
+        "field_size": 26,
+        "split1": 105.5,
+        "split2": 107.2,
+        "split3": 108.2,
+        "split4": 108.4,
+        "finish_fmt": "7:09.4"
+      },
+      {
+        "year": 2024,
+        "category": "Sixth Form Girls",
+        "name": "Catherine Gardner",
+        "club": "Hartpury University and College Boat Club",
+        "finish": 422.1,
+        "field_size": 30,
+        "split1": 105.3,
+        "split2": 105.6,
+        "split3": 105.9,
+        "split4": 105.3,
+        "finish_fmt": "7:02.1"
+      },
+      {
+        "year": 2025,
+        "category": "Sixth Form Girls",
+        "name": "Freya Coupe",
+        "club": "Canford School",
+        "finish": 429.7,
+        "field_size": 31,
+        "split1": 105.6,
+        "split2": 107.2,
+        "split3": 107.8,
+        "split4": 109.0,
+        "finish_fmt": "7:09.7"
+      },
+      {
+        "year": 2018,
+        "category": "U23 Lwt Men",
+        "name": "Dom Jackson",
+        "club": "Tyne Amateur Rowing Club",
+        "finish": 380.3,
+        "field_size": 6,
+        "split1": 95.2,
+        "split2": 95.1,
+        "split3": 95.8,
+        "split4": 94.3,
+        "finish_fmt": "6:20.3"
+      },
+      {
+        "year": 2023,
+        "category": "U23 Lwt Men",
+        "name": "Jack Norton",
+        "club": "Bath University Boat Club",
+        "finish": 408.2,
+        "field_size": 3,
+        "split1": 99.9,
+        "split2": 101.8,
+        "split3": 103.5,
+        "split4": 103.0,
+        "finish_fmt": "6:48.2"
+      },
+      {
+        "year": 2024,
+        "category": "U23 Lwt Men",
+        "name": "Gianluca Vartan",
+        "club": "Globe RC",
+        "finish": 386.8,
+        "field_size": 4,
+        "split1": 95.8,
+        "split2": 97.7,
+        "split3": 97.9,
+        "split4": 95.5,
+        "finish_fmt": "6:26.8"
+      },
+      {
+        "year": 2018,
+        "category": "U23 Lwt Women",
+        "name": "Orlagh Cottier",
+        "club": "Gloucester Hartpury",
+        "finish": 478.8,
+        "field_size": 7,
+        "split1": 116.7,
+        "split2": 118.6,
+        "split3": 120.1,
+        "split4": 123.4,
+        "finish_fmt": "7:58.8"
+      },
+      {
+        "year": 2024,
+        "category": "U23 Lwt Women",
+        "name": "Emily Robertson",
+        "club": "Trafford Rowing Club",
+        "finish": 498.1,
+        "field_size": 1,
+        "split1": 119.1,
+        "split2": 120.8,
+        "split3": 127.3,
+        "split4": 130.8,
+        "finish_fmt": "8:18.1"
+      },
+      {
+        "year": 2025,
+        "category": "U23 Lwt Women",
+        "name": "Keira Wilde",
+        "club": NaN,
+        "finish": 498.4,
+        "field_size": 1,
+        "split1": 112.5,
+        "split2": 127.0,
+        "split3": 131.1,
+        "split4": 127.9,
+        "finish_fmt": "8:18.4"
+      },
+      {
+        "year": 2018,
+        "category": "U23 Men",
+        "name": "Leonardo Calabrese",
+        "club": "Circolo Canottieri Roma",
+        "finish": 358.1,
+        "field_size": 29,
+        "split1": 87.9,
+        "split2": 89.3,
+        "split3": 91.0,
+        "split4": 89.8,
+        "finish_fmt": "5:58.1"
+      },
+      {
+        "year": 2023,
+        "category": "U23 Men",
+        "name": "Josh Knight",
+        "club": "Agecroft Rowing Club",
+        "finish": 358.1,
+        "field_size": 8,
+        "split1": 88.2,
+        "split2": 89.5,
+        "split3": 90.1,
+        "split4": 90.4,
+        "finish_fmt": "5:58.1"
+      },
+      {
+        "year": 2024,
+        "category": "U23 Men",
+        "name": "Tom Hartley",
+        "club": "University of Bath",
+        "finish": 374.8,
+        "field_size": 14,
+        "split1": 92.0,
+        "split2": 94.6,
+        "split3": 94.9,
+        "split4": 93.3,
+        "finish_fmt": "6:14.8"
+      },
+      {
+        "year": 2025,
+        "category": "U23 Men",
+        "name": "Jacob Steele",
+        "club": NaN,
+        "finish": 369.6,
+        "field_size": 11,
+        "split1": 91.6,
+        "split2": 93.6,
+        "split3": 94.0,
+        "split4": 90.5,
+        "finish_fmt": "6:09.6"
+      },
+      {
+        "year": 2018,
+        "category": "U23 Women",
+        "name": "Kate Hunt",
+        "club": "University of Bath Boat Club",
+        "finish": 422.3,
+        "field_size": 17,
+        "split1": 106.9,
+        "split2": 107.1,
+        "split3": 106.6,
+        "split4": 101.7,
+        "finish_fmt": "7:02.3"
+      },
+      {
+        "year": 2023,
+        "category": "U23 Women",
+        "name": "Ellie Dash",
+        "club": "Hartpury University",
+        "finish": 420.5,
+        "field_size": 9,
+        "split1": 104.7,
+        "split2": 105.7,
+        "split3": 105.4,
+        "split4": 104.7,
+        "finish_fmt": "7:00.5"
+      },
+      {
+        "year": 2024,
+        "category": "U23 Women",
+        "name": "Ellie Dash",
+        "club": "Hartpury University and College Boat Club",
+        "finish": 414.9,
+        "field_size": 13,
+        "split1": 103.1,
+        "split2": 104.2,
+        "split3": 104.4,
+        "split4": 103.1,
+        "finish_fmt": "6:54.9"
+      },
+      {
+        "year": 2025,
+        "category": "U23 Women",
+        "name": "Jessica Milburn",
+        "club": "Lancaster University",
+        "finish": 419.7,
+        "field_size": 9,
+        "split1": 101.4,
+        "split2": 105.5,
+        "split3": 106.5,
+        "split4": 106.3,
+        "finish_fmt": "6:59.7"
+      },
+      {
+        "year": 2018,
+        "category": "Women",
+        "name": "Alice Baatz",
+        "club": "GB Rowing Team",
+        "finish": 404.0,
+        "field_size": 30,
+        "split1": 101.1,
+        "split2": 101.8,
+        "split3": 102.3,
+        "split4": 98.8,
+        "finish_fmt": "6:44.0"
+      },
+      {
+        "year": 2023,
+        "category": "Women",
+        "name": "Katie Mole",
+        "club": "University of Birmingham",
+        "finish": 412.2,
+        "field_size": 15,
+        "split1": 101.8,
+        "split2": 104.2,
+        "split3": 104.5,
+        "split4": 101.7,
+        "finish_fmt": "6:52.2"
+      },
+      {
+        "year": 2024,
+        "category": "Women",
+        "name": "Lauren Henry",
+        "club": "GB Rowing Team",
+        "finish": 400.9,
+        "field_size": 21,
+        "split1": 99.5,
+        "split2": 100.3,
+        "split3": 100.7,
+        "split4": 100.3,
+        "finish_fmt": "6:40.9"
+      },
+      {
+        "year": 2025,
+        "category": "Women",
+        "name": "Lauren Henry",
+        "club": "GB Rowing Team",
+        "finish": 399.8,
+        "field_size": 22,
+        "split1": 99.4,
+        "split2": 99.8,
+        "split3": 100.0,
+        "split4": 100.6,
+        "finish_fmt": "6:39.8"
+      }
+    ],
+    "podium_mean": {
+      "Lwt Men": {
+        "2018": 378.0,
+        "2023": 400.7,
+        "2024": 407.1,
+        "2025": 406.0
+      },
+      "Lwt Women": {
+        "2018": 430.1,
+        "2023": 461.6,
+        "2024": 442.8,
+        "2025": 454.6
+      },
+      "Men": {
+        "2018": 346.4,
+        "2023": 375.2,
+        "2024": 350.4,
+        "2025": 349.3
+      },
+      "Sixth Form Boys": {
+        "2018": 371.5,
+        "2023": 377.8,
+        "2024": 383.1,
+        "2025": 385.5
+      },
+      "Sixth Form Girls": {
+        "2018": 433.6,
+        "2023": 433.1,
+        "2024": 431.1,
+        "2025": 437.2
+      },
+      "U23 Lwt Men": {
+        "2018": 398.1,
+        "2023": 419.5,
+        "2024": 398.6
+      },
+      "U23 Lwt Women": {
+        "2018": 482.0,
+        "2024": 498.1,
+        "2025": 498.4
+      },
+      "U23 Men": {
+        "2018": 362.3,
+        "2023": 372.1,
+        "2024": 376.1,
+        "2025": 375.4
+      },
+      "U23 Women": {
+        "2018": 425.3,
+        "2023": 428.1,
+        "2024": 421.6,
+        "2025": 438.9
+      },
+      "Women": {
+        "2018": 407.4,
+        "2023": 419.7,
+        "2024": 403.4,
+        "2025": 404.7
+      }
+    }
+  }
+}

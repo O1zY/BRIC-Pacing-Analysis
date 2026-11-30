@@ -1,0 +1,33 @@
+race_id,year,category,field_size,winner,winner_time,winner_pos_500m,leader_won_500m,winner_pos_1000m,leader_won_1000m,winner_pos_1500m,leader_won_1500m,lead_changes
+2018 Lwt Men,2018,Lwt Men,19,Zak Lee-Green,6:12.5,1,True,2,False,2,False,2
+2018 Lwt Women,2018,Lwt Women,9,Imogen Grant,7:04.2,1,True,1,True,1,True,0
+2018 Men,2018,Men,124,Mohamed Sbihi,5:45.5,3,False,3,False,2,False,1
+2018 Sixth Form Boys,2018,Sixth Form Boys,67,Adam Stephenson,6:08.2,2,False,2,False,1,True,1
+2018 Sixth Form Girls,2018,Sixth Form Girls,51,Vwaire Obukohwo,7:11.6,4,False,2,False,2,False,1
+2018 U23 Lwt Men,2018,U23 Lwt Men,6,Dom Jackson,6:20.3,1,True,1,True,1,True,0
+2018 U23 Lwt Women,2018,U23 Lwt Women,7,Orlagh Cottier,7:58.8,3,False,1,True,1,True,1
+2018 U23 Men,2018,U23 Men,29,Leonardo Calabrese,5:58.1,1,True,1,True,1,True,0
+2018 U23 Women,2018,U23 Women,17,Kate Hunt,7:02.3,3,False,3,False,3,False,2
+2018 Women,2018,Women,30,Alice Baatz,6:44.0,1,True,1,True,1,True,0
+2023 Lwt Men,2023,Lwt Men,10,Antoine Brignone,6:37.0,2,False,1,True,1,True,1
+2023 Lwt Women,2023,Lwt Women,6,Alyssa Basinger,7:24.5,1,True,1,True,1,True,0
+2023 Men,2023,Men,30,Jamie Board,6:09.0,2,False,1,True,1,True,1
+2023 Sixth Form Boys,2023,Sixth Form Boys,34,Elliot Donavan-Davies,6:06.1,1,True,1,True,1,True,0
+2023 Sixth Form Girls,2023,Sixth Form Girls,26,Millie Hurrell,7:09.4,1,True,1,True,1,True,0
+2023 U23 Men,2023,U23 Men,8,Josh Knight,5:58.1,1,True,1,True,1,True,0
+2023 U23 Women,2023,U23 Women,9,Ellie Dash,7:00.5,2,False,2,False,1,True,1
+2023 Women,2023,Women,15,Katie Mole,6:52.2,2,False,2,False,1,True,1
+2024 Lwt Men,2024,Lwt Men,9,Samuel Chard,6:45.2,1,True,1,True,1,True,0
+2024 Lwt Women,2024,Lwt Women,7,Alyssa Basinger,7:15.6,1,True,1,True,1,True,0
+2024 Men,2024,Men,42,Josh Knight,5:47.6,2,False,1,True,1,True,1
+2024 Sixth Form Boys,2024,Sixth Form Boys,32,Louis Sheasby,6:21.6,3,False,2,False,1,True,2
+2024 Sixth Form Girls,2024,Sixth Form Girls,30,Catherine Gardner,7:02.1,1,True,1,True,1,True,0
+2024 U23 Men,2024,U23 Men,14,Tom Hartley,6:14.8,1,True,1,True,1,True,0
+2024 U23 Women,2024,U23 Women,13,Ellie Dash,6:54.9,1,True,1,True,1,True,0
+2024 Women,2024,Women,21,Lauren Henry,6:40.9,1,True,1,True,1,True,0
+2025 Men,2025,Men,37,Tobias Schröder,5:47.9,1,True,1,True,1,True,0
+2025 Sixth Form Boys,2025,Sixth Form Boys,27,Thomas Pakulis,6:09.6,1,True,1,True,1,True,0
+2025 Sixth Form Girls,2025,Sixth Form Girls,31,Freya Coupe,7:09.7,1,True,1,True,1,True,0
+2025 U23 Men,2025,U23 Men,11,Jacob Steele,6:09.6,1,True,1,True,1,True,0
+2025 U23 Women,2025,U23 Women,9,Jessica Milburn,6:59.7,1,True,1,True,1,True,0
+2025 Women,2025,Women,22,Lauren Henry,6:39.8,1,True,1,True,1,True,0

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>BRIC 2k Pacing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sports-federation analytics report
+   IDEA the erg monitor's "/500m" readout: every figure is a split, a rank or a rate
+   PICTURE pacing profile: how far each finishing tier sits from its own average pace, 500m by 500m
+   COLOUR white ground, ink #10223a, sky band #4fb3e8; validated categorical + one-hue blue ordinal for tiers
+   TYPE Outfit (display, figures) + Inter (text)
+   LAYOUT sky band with finding + figures + filters; hero chart beside archetype table; then two-up sections; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a2a);--panel:light-dark(#f5f8fb,#14223a);--ink:light-dark(#10223a,#e8eef5);--muted:light-dark(#4d5d70,#9aa8b8);
+--grid:light-dark(#e3e8ee,#24344a);--axis:light-dark(#b9c3cf,#3a4b63);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0b1b2e,#eaf4fb);
+--t1:light-dark(#0f4a96,#cce3fd);--t2:light-dark(#2370cd,#519ced);--t3:light-dark(#84b9f3,#1b64be);
+--a1:light-dark(#257de0,#338ced);--a2:light-dark(#f47230,#e76624);--a3:light-dark(#00b894,#00a888);--a4:light-dark(#f2a600,#d28e05);
+--seq0:light-dark(#eef5fd,#17263c);--seq1:light-dark(#0e3d7e,#9dc8f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:18ch}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:600;max-width:30ch}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+p{margin:.5em 0 0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.4rem)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-bottom:28px}
+.nav a{color:inherit;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a[aria-current=page]{border-color:var(--skyink);font-weight:600}
+.hero .lede{font-size:17px;margin-top:14px}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.fig-num{font-size:clamp(30px,3.4vw,42px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-lab{font-size:14px;line-height:1.35;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seg span{font-size:13px;font-weight:600;margin-right:4px}
+.seg button{font:500 14px Inter,sans-serif;color:var(--skyink);background:color-mix(in srgb,var(--bg) 35%,transparent);border:1px solid color-mix(in srgb,var(--skyink) 22%,transparent);border-radius:999px;padding:8px 13px;min-height:38px;cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.seg button[aria-pressed=true]{background:var(--skyink);color:var(--sky);border-color:var(--skyink)}
+.seg button:focus-visible{outline:2px solid var(--skyink);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:22px}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card h3{margin-bottom:4px}.card .sub{font-size:14px;color:var(--muted);margin:0 0 10px}
+.fig{position:relative;min-height:340px}.fig.short{min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.dot{width:10px;height:10px;border-radius:50%}
+.rule{border-top:1px solid var(--grid)}
+.arch{display:grid;gap:0}
+.arow{display:grid;grid-template-columns:minmax(0,1.5fr) 64px repeat(3,minmax(0,1fr));gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--grid);font-size:14px}
+.arow.h{font-size:12.5px;color:var(--muted);padding-top:0}
+.arow b{font-weight:600}.arow .nm{display:flex;gap:8px;align-items:center}
+.sw{width:10px;height:10px;border-radius:50%;flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bar{height:8px;border-radius:0 4px 4px 0;background:var(--a1)}
+.barcell{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:6px;align-items:center}
+.heat{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums}
+.heat th{font-size:13px;font-weight:500;color:var(--muted);padding:6px;text-align:center}
+.heat th[scope=row]{text-align:left;white-space:nowrap}
+.heat td{text-align:center;padding:12px 4px;border-radius:4px;font-weight:600;font-size:15px}
+.toggle{display:inline-flex;gap:4px;margin-bottom:10px}
+.toggle button{font:500 13px Inter,sans-serif;border:1px solid var(--grid);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stack{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.sbar{display:flex;gap:2px;height:22px}
+.sbar div{height:100%;border-radius:2px;position:relative}
+.sbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.sbar .ink{color:#0b0b0b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px;margin-top:14px}
+.kpi{background:var(--panel);border-radius:6px;padding:12px 14px}
+.kpi .v{font:600 26px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--muted);line-height:1.35}
+.scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.data th,table.data td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data th{font-weight:600;color:var(--muted);font-size:13px}
+table.data td.best{font-weight:700}
+table.data .who{display:block;font-size:12px;color:var(--muted);font-weight:400}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--muted);min-height:32px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;z-index:9;opacity:0;transition:opacity .1s}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+.note{font-size:14px;color:var(--muted)}
+.method{columns:2 320px;column-gap:40px;font-size:15px}.method p{break-inside:avoid;margin:0 0 12px}
+footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.head,.grid2,.grid2.even{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.arow{grid-template-columns:minmax(0,1.4fr) 48px repeat(3,minmax(0,1fr));gap:6px;font-size:13px}.fig{min-height:300px}table.data{font-size:13px}table.data th,table.data td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <nav class="nav" aria-label="Pages"><a href="index.html" aria-current="page">Pacing analysis</a><a href="predictions.html">2026 forecast</a></nav>
+    <div class="head">
+      <div>
+        <h1>At the indoor champs, the 2k goes to whoever slows down least</h1>
+        <p class="lede">Every 500m split, stroke rate and finishing place from the British Rowing Indoor Championships 2000m finals, 2018 and 2023–2025. Headline categories: senior, U23 and sixth form, openweight and lightweight.</p>
+      </div>
+      <div class="figs" id="figs" aria-live="polite"></div>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2 id="h-profile">Most of the field goes out hard and fades; the top quarter stays closest to its own average</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Pacing profile by finishing tier</h3>
+      <p class="sub">Each 500m split vs that rower's own average pace. Above zero = faster than average.</p>
+      <div class="legend" id="lg-profile"></div>
+      <div class="fig" id="c-profile" role="img" aria-label="Line chart of pacing profile by finishing tier"></div>
+    </div>
+    <div class="card">
+      <h3>Four ways to row a 2k</h3>
+      <p class="sub">Classified by the first and last 500m vs the middle 1000m (a 1% threshold, roughly 1s per 500m). Races of 5+ rowers.</p>
+      <div class="arch" id="t-arch"></div>
+      <p class="note" style="margin-top:10px">Finish percentile: 0% = winner, 100% = last.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 id="h-lead">Lead at 500m and you win two races in three; lead at 1500m and it's nearly nine in ten</h2>
+  <div class="grid2 even">
+    <div class="card">
+      <h3>Chance of winning from each position</h3>
+      <p class="sub">Rank by cumulative time at each checkpoint, within the category. Races of 5+ rowers.</p>
+      <div class="toggle" id="tg-heat"><button aria-pressed="true" data-k="win">Win</button><button aria-pressed="false" data-k="pod">Podium</button></div>
+      <div class="scroll"><table class="heat" id="t-heat"></table></div>
+    </div>
+    <div class="card">
+      <h3>Where places change hands</h3>
+      <p class="sub">Share of rowers whose rank changed across each 500m, and how far they moved.</p>
+      <div class="fig short" id="c-moves" role="img" aria-label="Bar chart of position changes by segment"></div>
+      <div class="kpis" id="k-lead"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 id="h-start">The harder people start relative to their own pace, the further down they finish</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>First 500m speed vs finishing position</h3>
+      <p class="sub">Each dot is a rower. Line: average finish percentile per start bin. Races of 5+ rowers.</p>
+      <div class="fig" id="c-start" role="img" aria-label="Scatter of start aggression vs finish percentile"></div>
+    </div>
+    <div class="card">
+      <h3>Stroke rate by finishing tier</h3>
+      <p class="sub">Average strokes per minute in each 500m. Faster rowers rate higher and lift more at the end.</p>
+      <div class="legend" id="lg-rate"></div>
+      <div class="fig short" id="c-rate" role="img" aria-label="Line chart of stroke rate by segment and tier"></div>
+      <div class="kpis" id="k-rate"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 id="h-mix">Juniors and U23s fly and die more often; seniors are twice as likely to build and sprint</h2>
+  <div class="grid2 even">
+    <div class="card">
+      <h3>Pacing style by group</h3>
+      <p class="sub">Share of rowers in each archetype.</p>
+      <div class="legend" id="lg-mix"></div>
+      <div class="stack" id="c-mix"></div>
+    </div>
+    <div class="card">
+      <h3>Winners' pacing profile by year</h3>
+      <p class="sub">Average of category winners, each 500m vs own average pace.</p>
+      <div class="scroll"><table class="data" id="t-wprof"></table></div>
+      <details><summary>Show pacing-profile data by tier</summary><div class="scroll"><table class="data" id="t-tier"></table></div></details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Winning times, by category and year</h2>
+  <p class="sub note">Fastest time in bold. Hover or tap a time for the winner's splits.</p>
+  <div class="scroll" style="margin-top:14px"><table class="data" id="t-win"></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Method and caveats</h2>
+  <div class="method" style="margin-top:16px">
+    <p><b>Source.</b> 2023–2025 results scraped from the official RaceCreator results service; 2018 parsed from British Rowing's published results PDF. 2019 and 2022 have no published splits; 2020 and 2021 were virtual events rowed at home and are excluded.</p>
+    <p><b>Cleaning.</b> 959 entries scraped; non-starters and DNFs removed; one row dropped because its splits didn't sum to its finish time. 816 finishers remain, and every winning time cross-checks against British Rowing's championship records.</p>
+    <p><b>Positions.</b> Large categories are rowed across several races on the day, so a "500m leader" is the fastest at 500m across the whole category, not necessarily the person leading the rower next to them.</p>
+    <p><b>Archetypes.</b> Fast start = first 500m at least 1% quicker than the middle-1000m average; sprint = last 500m at least 1% quicker. Both: Classic U. Start only: Fly &amp; die. Finish only: Build &amp; sprint. Neither: Even.</p>
+    <p><b>Correlation, not cause.</b> Weaker rowers in a field may start hard because they're chasing faster people; the data shows how finishers paced, not that pacing alone decided the result. Spearman's ρ is used for rank-based relationships.</p>
+    <p><b>Small fields.</b> Lightweight and U23 lightweight categories are often under five rowers. They are kept in the profiles but excluded from win, podium and archetype outcome stats.</p>
+  </div>
+</div></section>
+</main>
+<footer class="band rule"><div class="wrap">Analysis and dashboard by Ollie Hanks. Data © British Rowing / RaceCreator results, used for non-commercial analysis.</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+const fmt=s=>{if(s==null||isNaN(s))return'';const m=Math.floor(s/60),r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r};
+const pct=(v,d=0)=>isNaN(v)?'–':(v*100).toFixed(d)+'%';
+const SEG=['0–500','500–1000','1000–1500','1500–2000'];
+const TIERS=[['Top quarter','--t1'],['Middle half','--t2'],['Bottom quarter','--t3']];
+const ARCH=[['Even','--a1','#fff'],['Build & sprint','--a2','#fff'],['Classic U','--a3','#fff'],['Fly & die','--a4','#0b0b0b']];
+const MIN=5;
+const F={y:'All',a:'All',s:'All',w:'All'};
+const OPTS={y:['All','2018','2023','2024','2025'],a:['All','Senior','U23','Sixth Form'],s:['All','Men','Women'],w:['All','Openweight','Lightweight']};
+const NAMES={y:'Year',a:'Age',s:'Sex',w:'Weight'};
+let ALL=[];const tip=$('#tip');
+const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
+const hideTip=()=>tip.style.opacity=0;
+
+$('#filters').innerHTML=Object.keys(OPTS).map(k=>`<div class="seg" role="group" aria-label="${NAMES[k]}"><span>${NAMES[k]}</span>${OPTS[k].map(o=>`<button type="button" id="f-${k}-${o.replace(/\s/g,'')}" data-k="${k}" data-v="${o}" aria-pressed="${o==='All'}">${o}</button>`).join('')}</div>`).join('');
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F[b.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+const rows=()=>ALL.filter(r=>(F.y==='All'||String(r.y)===F.y)&&(F.a==='All'||r.a===F.a)&&(F.s==='All'||r.s===F.s)&&(F.w==='All'||r.w===F.w));
+const byRace=rs=>{const m=new Map();rs.forEach(r=>{if(!m.has(r.race))m.set(r.race,[]);m.get(r.race).push(r)});return m};
+
+/* ---- generic SVG line chart ---- */
+function lineChart(el,{series,yfmt,ylab,tipfmt,pad=6}){
+  const draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+    const live=series.filter(s=>s.vals.every(v=>!isNaN(v)));
+    if(!live.length){el.innerHTML='<div class="empty">Not enough rowers in this selection</div>';return}
+    const vals=live.flatMap(s=>s.vals);let lo=Math.min(...vals),hi=Math.max(...vals);const sp=(hi-lo)||1;lo-=sp*.12;hi+=sp*.12;
+    const step=[.5,1,2,5,10].find(s=>(hi-lo)/s<=6)||10;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+    const m={l:44,r:W<520?96:124,t:12,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    const X=i=>m.l+iw*(i/3),Y=v=>m.t+ih*(1-(v-lo)/(hi-lo));
+    let g='';for(let v=lo;v<=hi+1e-9;v+=step){g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-9&&ylab?css('--axis'):css('--grid')}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${yfmt(v)}</text>`}
+    SEG.forEach((s,i)=>{g+=`<text x="${X(i)}" y="${H-10}" text-anchor="${i==0?'start':i==3?'end':'middle'}">${W<520?['1st 500','2nd','3rd','4th 500'][i]:s+'m'}</text>`});
+    // end labels with simple de-overlap
+    const ends=live.map(s=>({s,y:Y(s.vals[3])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+    live.forEach(s=>{const d=s.vals.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('');g+=`<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+s.vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${css(s.color)}" stroke="${css('--bg')}" stroke-width="2"/>`).join('')});
+    ends.forEach(e=>{const y0=Y(e.s.vals[3]);g+=(Math.abs(e.y-y0)>2?`<line x1="${X(3)+7}" x2="${X(3)+14}" y1="${y0}" y2="${e.y}" stroke="${css('--axis')}"/>`:'')+`<text class="lab" x="${X(3)+16}" y="${e.y+4}">${esc(e.s.short||e.s.name)}</text>`});
+    g+=`<line id="xh" y1="${m.t}" y2="${m.t+ih}" stroke="${css('--axis')}" opacity="0"/><rect x="${m.l-20}" y="0" width="${iw+40}" height="${H}" fill="transparent" id="hit"/>`;
+    el.innerHTML=`<svg>${g}</svg>`;
+    const svg=el.querySelector('svg'),xh=svg.querySelector('#xh');
+    svg.querySelector('#hit').addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(3,Math.round((e.clientX-r.left-m.l)/iw*3)));xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.setAttribute('opacity',1);showTip(e,`<b>${SEG[i]}m</b><br>`+live.map(s=>`${esc(s.name)}: ${tipfmt(s.vals[i])}`).join('<br>'))});
+    svg.querySelector('#hit').addEventListener('pointerleave',()=>{xh.setAttribute('opacity',0);hideTip()});
+  };
+  el._draw=draw;if(!el._ro){el._ro=new ResizeObserver(()=>el._draw());el._ro.observe(el)}draw();
+}
+const legend=(el,items)=>el.innerHTML=items.map(([n,c,dot])=>`<span><i class="${dot?'dot':''}" style="background:var(${c})"></i>${esc(n)}</span>`).join('');
+legend($('#lg-profile'),TIERS);legend($('#lg-rate'),TIERS);legend($('#lg-mix'),ARCH.map(a=>[a[0],a[1],1]));
+
+function render(){
+  const R=rows(),races=byRace(R),big=R.filter(r=>r.fs>=MIN),bigRaces=[...byRace(big).values()];
+  /* tier profile (faster-than-average shown as positive) */
+  const prof=TIERS.map(([t,c])=>{const s=R.filter(r=>r.t===t);return{name:t,short:t.split(' ')[0],color:c,n:s.length,vals:[1,2,3,4].map(i=>100-mean(s.map(r=>r['x'+i])))}});
+  lineChart($('#c-profile'),{series:prof,yfmt:v=>(v>0?'+':'')+v.toFixed(Math.abs(v)<1&&v!==0?1:0)+'%',ylab:1,tipfmt:v=>(v>0?'+':'')+v.toFixed(2)+'% vs own average'});
+  $('#t-tier').innerHTML=`<tr><th>Tier</th><th>n</th>${SEG.map(s=>`<th>${s}</th>`).join('')}</tr>`+prof.map(p=>`<tr><td>${p.name}</td><td>${p.n}</td>${p.vals.map(v=>`<td>${isNaN(v)?'–':(v>0?'+':'')+v.toFixed(2)+'%'}</td>`).join('')}</tr>`).join('');
+
+  /* archetypes */
+  const arch=ARCH.map(([a,c])=>{const s=big.filter(r=>r.arch===a);return{a,c,n:s.length,share:s.length/big.length,fp:mean(s.map(r=>r.fp)),pod:s.filter(r=>r.p<=3).length/s.length,prof:[1,2,3,4].map(i=>100-mean(s.map(r=>r['x'+i])))}});
+  const spark=p=>{if(p.some(isNaN))return'';const lo=Math.min(...p,-1),hi=Math.max(...p,1),y=v=>18-(v-lo)/(hi-lo)*16;return`<svg width="64" height="20" aria-hidden="true"><line x1="0" x2="64" y1="${y(0)}" y2="${y(0)}" stroke="${css('--grid')}"/><path d="${p.map((v,i)=>`${i?'L':'M'}${4+i*18.7},${y(v)}`).join('')}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/></svg>`};
+  $('#t-arch').innerHTML=`<div class="arow h"><span>Archetype</span><span>Shape</span><span class="num">Share</span><span class="num">Avg finish</span><span class="num">Podium</span></div>`+arch.map(x=>`<div class="arow"><span class="nm"><i class="sw" style="background:var(${x.c})"></i><b>${esc(x.a)}</b></span><span>${spark(x.prof)}</span><span class="num">${pct(x.share)}</span><span class="num">${pct(x.fp)}</span><span class="num">${pct(x.pod)}</span></div>`).join('');
+
+  /* leader conversion heat table */
+  const cps=['500m','1000m','1500m'],grid=[1,2,3,4,5].map(pos=>cps.map((cp,i)=>{const s=big.filter(r=>r['q'+(i+1)]===pos);return{n:s.length,win:s.filter(r=>r.p===1).length/s.length,pod:s.filter(r=>r.p<=3).length/s.length}}));
+  const mode=$('#tg-heat [aria-pressed=true]').dataset.k;
+  const cell=v=>{if(isNaN(v))return`<td>–</td>`;const bg=`color-mix(in oklab,var(--seq1) ${Math.round(v*100)}%,var(--seq0))`;const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);const ink=(dark?v<.55:v>.45)?'#fff':(dark?'#0b0b0b':'#10223a');return`<td style="background:${bg};color:${ink}">${pct(v)}</td>`};
+  $('#t-heat').innerHTML=`<tr><th scope="col">Position at</th>${cps.map(c=>`<th scope="col">${c}</th>`).join('')}</tr>`+grid.map((row,k)=>`<tr><th scope="row">${['1st','2nd','3rd','4th','5th'][k]}</th>${row.map(c=>cell(c[mode])).join('')}</tr>`).join('');
+  const leadWon=i=>{let w=0;bigRaces.forEach(rs=>{if(rs.some(r=>r['q'+i]===1&&r.p===1))w++});return w/bigRaces.length};
+  const podOut=big.filter(r=>r.p<=3);
+  $('#k-lead').innerHTML=[[pct(leadWon(1)),`500m leader won (${bigRaces.length} races)`],[pct(leadWon(3)),'1500m leader won'],[pct(podOut.filter(r=>r.q1>3).length/podOut.length),'of medallists were outside the top 3 at 500m']].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  /* position changes bars */
+  (()=>{const el=$('#c-moves');const segs=[[1,2,'500–1000m'],[2,3,'1000–1500m'],[3,'p','1500–2000m']].map(([a,b,l])=>{const d=big.map(r=>Math.abs(r['q'+a]-(b==='p'?r.p:r['q'+b])));return{l,ch:d.filter(x=>x>0).length/d.length,mv:mean(d)}});
+    const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!big.length){el.innerHTML='<div class="empty">Not enough races of 5+ rowers in this selection</div>';return}
+      const m={l:W<520?82:100,r:58,t:6,b:6},bh=Math.min(24,(H-m.t-m.b)/segs.length*.45),gap=(H-m.t-m.b)/segs.length,iw=W-m.l-m.r;
+      el.innerHTML=`<svg>${segs.map((s,i)=>{const y=m.t+gap*i+gap/2-bh/2,w=iw*s.ch;return`<text x="${m.l-10}" y="${y+bh/2+4}" text-anchor="end">${s.l}</text><path d="M${m.l},${y}h${Math.max(0,w-4)}a4,4 0 0 1 4,4v${bh-8}a4,4 0 0 1 -4,4h${-Math.max(0,w-4)}z" fill="${css('--a1')}"/><text class="lab" x="${m.l+w+8}" y="${y+bh/2+4}">${pct(s.ch)}</text><text x="${m.l}" y="${y+bh+16}">avg ${s.mv.toFixed(1)} places moved</text>`}).join('')}<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--axis')}"/></svg>`};
+    el._draw=draw;if(!el._ro){el._ro=new ResizeObserver(()=>el._draw());el._ro.observe(el)}draw()})();
+
+  /* start aggression scatter */
+  (()=>{const el=$('#c-start');const pts=big.filter(r=>r.sv!=null);const bins=[[-99,0,'slower'],[0,1,'0–1%'],[1,2,'1–2%'],[2,3,'2–3%'],[3,5,'3–5%'],[5,99,'5%+']].map(([a,b,l])=>{const s=pts.filter(r=>r.sv>=a&&r.sv<b);return{a,b,l,n:s.length,m:mean(s.map(r=>r.fp)),x:mean(s.map(r=>r.sv))}}).filter(b=>b.n>=5);
+    const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!pts.length){el.innerHTML='<div class="empty">Not enough races of 5+ rowers in this selection</div>';return}
+      const m={l:48,r:14,t:14,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b,x0=-4,x1=14,X=v=>m.l+iw*(Math.max(x0,Math.min(x1,v))-x0)/(x1-x0),Y=v=>m.t+ih*v;
+      let g='';[0,.25,.5,.75,1].forEach(v=>g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--grid')}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v===0?'1st':v===1?'last':pct(v)}</text>`);
+      [-4,0,4,8,12].forEach(v=>g+=`<text x="${X(v)}" y="${H-20}" text-anchor="middle">${v>0?'+':''}${v}%</text>`);
+      g+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${m.t+ih}" stroke="${css('--axis')}"/><text x="${m.l+iw}" y="${H-4}" text-anchor="end">first 500m faster than middle 1000m →</text>`;
+      g+=pts.map(r=>`<circle cx="${X(r.sv).toFixed(1)}" cy="${Y(r.fp).toFixed(1)}" r="3.5" fill="${css('--t3')}" fill-opacity=".55"/>`).join('');
+      g+=`<path d="${bins.map((b,i)=>`${i?'L':'M'}${X(b.x)},${Y(b.m)}`).join('')}" fill="none" stroke="${css('--t1')}" stroke-width="2.5"/>`+bins.map(b=>`<circle class="bin" data-l="${b.l}" cx="${X(b.x)}" cy="${Y(b.m)}" r="6" fill="${css('--t1')}" stroke="${css('--bg')}" stroke-width="2"/>`).join('');
+      el.innerHTML=`<svg>${g}</svg>`;
+      el.querySelectorAll('.bin').forEach((c,i)=>{const b=bins[i];c.addEventListener('pointerenter',e=>showTip(e,`<b>Start ${b.l} faster</b><br>${b.n} rowers<br>avg finish: ${pct(b.m)} down the field`));c.addEventListener('pointerleave',hideTip)})};
+    el._draw=draw;if(!el._ro){el._ro=new ResizeObserver(()=>el._draw());el._ro.observe(el)}draw()})();
+
+  /* stroke rate */
+  const rp=TIERS.map(([t,c])=>{const s=R.filter(r=>r.t===t&&r.r1!=null);return{name:t,short:t.split(' ')[0],color:c,n:s.length,vals:[1,2,3,4].map(i=>mean(s.map(r=>r['r'+i])))}});
+  lineChart($('#c-rate'),{series:rp,yfmt:v=>v.toFixed(0),tipfmt:v=>v.toFixed(1)+' spm'});
+  const lift=t=>{const s=R.filter(r=>r.t===t&&r.r1!=null);return mean(s.map(r=>r.r4-(r.r2+r.r3)/2))};
+  const mps=t=>{const s=R.filter(r=>r.t===t&&r.r2);return mean(s.map(r=>500*60/(((r.s2+r.s3)/2)*((r.r2+r.r3)/2))))};
+  $('#k-rate').innerHTML=[['+'+(lift('Top quarter')||0).toFixed(1),'spm last-500m lift, top quarter'],['+'+(lift('Bottom quarter')||0).toFixed(1),'spm lift, bottom quarter'],[(mps('Top quarter')||0).toFixed(1)+'m',`per stroke mid-race, top quarter (vs ${(mps('Bottom quarter')||0).toFixed(1)}m)`]].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  /* archetype mix by group */
+  const groups=[['Sixth Form',r=>r.a==='Sixth Form'],['U23',r=>r.a==='U23'],['Senior',r=>r.a==='Senior'],['Men',r=>r.s==='Men'],['Women',r=>r.s==='Women'],['Openweight',r=>r.w==='Openweight'],['Lightweight',r=>r.w==='Lightweight']];
+  $('#c-mix').innerHTML=groups.map(([g,fn])=>{const s=R.filter(fn);if(s.length<8)return`<div class="srow"><span>${g}</span><span class="note">too few rowers</span></div>`;return`<div class="srow"><span>${g} <span class="note">${s.length}</span></span><div class="sbar">${ARCH.map(([a,c,ink])=>{const v=s.filter(r=>r.arch===a).length/s.length;return v?`<div style="width:${v*100}%;background:var(${c})" data-tip="${esc(g)} · ${esc(a)}: ${pct(v)} (${s.filter(r=>r.arch===a).length})"><span class="${ink==='#fff'?'':'ink'}">${v>=.09?pct(v):''}</span></div>`:''}).join('')}</div></div>`}).join('');
+  $('#c-mix').querySelectorAll('[data-tip]').forEach(d=>{d.addEventListener('pointermove',e=>showTip(e,esc(d.dataset.tip)));d.addEventListener('pointerleave',hideTip)});
+
+  /* winners: profile by year + times table */
+  const winners=R.filter(r=>r.p===1);
+  const yrs=[...new Set(R.map(r=>r.y))].sort();
+  $('#t-wprof').innerHTML=`<tr><th>Year</th><th>Races</th>${SEG.map(s=>`<th>${s}</th>`).join('')}</tr>`+yrs.map(y=>{const s=winners.filter(r=>r.y===y&&r.fs>=MIN);return`<tr><td>${y}</td><td>${s.length}</td>${[1,2,3,4].map(i=>{const v=100-mean(s.map(r=>r['x'+i]));return`<td>${isNaN(v)?'–':(v>0?'+':'')+v.toFixed(1)+'%'}</td>`}).join('')}</tr>`}).join('');
+  const cats=[...new Set(winners.map(r=>r.c))].sort((a,b)=>a.length-b.length||a.localeCompare(b));
+  $('#t-win').innerHTML=`<tr><th>Category</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr>`+cats.map(c=>{const ws=yrs.map(y=>winners.find(r=>r.c===c&&r.y===y));const best=Math.min(...ws.filter(Boolean).map(w=>w.f));return`<tr><td>${esc(c)}</td>${ws.map(w=>w?`<td class="${w.f===best?'best':''}" tabindex="0" data-tip="${esc(w.n)} (${esc(w.cl||'no club')})&#10;Splits: ${[w.s1,w.s2,w.s3,w.s4].map(fmt).join(' · ')}&#10;Field: ${w.fs}">${fmt(w.f)}<span class="who">${esc(w.n)}</span></td>`:'<td>–</td>').join('')}</tr>`}).join('');
+  $('#t-win').querySelectorAll('[data-tip]').forEach(d=>{const h=e=>showTip(e.clientX?e:{clientX:d.getBoundingClientRect().left,clientY:d.getBoundingClientRect().bottom},esc(d.dataset.tip).replace(/\n/g,'<br>'));d.addEventListener('pointermove',h);d.addEventListener('focus',h);d.addEventListener('pointerleave',hideTip);d.addEventListener('blur',hideTip)});
+
+  /* headline figures */
+  const even=arch.find(a=>a.a==='Even'),fly=arch.find(a=>a.a==='Fly & die');
+  $('#figs').innerHTML=[[R.length.toLocaleString(),`finishers across ${races.size} championship categories`],[pct(leadWon(1)),'of 500m leaders went on to win'],[pct(even.pod),`podium rate for even pacers, vs ${pct(fly.pod)} for fly & die`],[pct(arch.find(a=>a.a==='Fly & die').share),'of rowers fly & die: fast start, no sprint']].map(([v,l])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div></div>`).join('');
+}
+$('#tg-heat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#tg-heat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('rowers.json').then(r=>r.json()).then(d=>{ALL=d;render()}).catch(()=>{$('#figs').innerHTML='<p>Could not load rowers.json. Serve this folder over HTTP (e.g. python -m http.server) rather than opening the file directly.</p>'});
+}
+</script>
+</body>
+</html>

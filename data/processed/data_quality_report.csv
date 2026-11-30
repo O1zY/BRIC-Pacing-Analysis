@@ -1,0 +1,6 @@
+,count
+rows_scraped,959
+dropped_incomplete,142
+dropped_split_mismatch,1
+dropped_implausible_split,0
+rows_final,816
