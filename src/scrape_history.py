@@ -85,7 +85,17 @@ def scrape() -> pd.DataFrame:
     old = old.assign(event=old["category_raw"], kind="distance", size=2000, distance=2000,
                      seconds=old["finish"], pace500=old["finish"] / 4, status="OK",
                      result_raw="", field_size=old["field_size"])
+    df["source"] = "RaceCreator"
+    old["source"] = "British Rowing PDF"
     df = pd.concat([df, old[df.columns.intersection(old.columns)]], ignore_index=True)
+    # Older and virtual years (finish times only): 2015-2017 + 2019 medallists, 2020-2021 virtual
+    import parse_legacy
+    import scrape_virtual
+    legacy, virtual = parse_legacy.parse(), scrape_virtual.scrape()
+    cols = ["year", "event", "name", "club", "status", "place", "kind", "size", "distance",
+            "seconds", "pace500", "sex", "field_size", "source"]
+    df = pd.concat([df, legacy[cols], virtual[cols]], ignore_index=True)
+    df["virtual"] = df["source"].str.contains("virtual")
     df.to_csv(PROCESSED / "athlete_history.csv", index=False)
     return df
 

@@ -24,38 +24,71 @@ This project scrapes every 500m split, stroke rate and finishing place from the 
 
 ## 2026 podium forecast
 
-`docs/predictions.html` forecasts the BRIC 2026 British championship 2000m entries (Open men, Women, U23 men and women, U19 boys and girls). It gives each entrant a predicted time, a win chance and a podium chance.
+`docs/predictions.html` forecasts the BRIC 2026 British championship 2000m entries: Open men, Women, U23 men and women, and U19 boys and girls. Each entrant gets a predicted time with an 80% range, a win chance, a podium chance, and a "why" panel that lists every past result used and how much it counted.
 
-**How it works** (`src/predict.py`):
-1. **Every prior result becomes a 2k-equivalent pace.** 500m sprints and junior timed pieces are converted at +6.75s per 500m for each doubling of distance. That rate was fitted on 183 rowers who raced both distances in the same year.
-2. **Progression is fitted from 148 repeat appearances.** Juniors get about 1.3% faster per year, U23s 0.5%, and seniors slow by 0.3%. Junior gains taper into U23, then senior, rates.
-3. **Uncertainty depends on level.** Rowers within 3% of a winner repeat their 2k to within about 1.4%; back-markers vary by about 3.6%. Converted results and older results carry more uncertainty. Only results from the last 3 years are used.
-4. **Debutants use a prior.** Entrants with no BRIC results since 2023 get the distribution of past debutants in their category, with a separate, much faster prior for GB Rowing Team debutants.
-5. **Each race is simulated 20,000 times.** The simulation uses Student-t noise (df = 5) to allow for surprises. A toggle also includes the historical non-start rate: 32% for GB Rowing Team entrants, 23% for others.
+**Headline (if everyone starts):**
 
-**Backtest** (12 races, 289 rowers; 2025 strictly out-of-time):
+| Category | Favourite | Win | Podium |
+|---|---|---|---|
+| Women | Lauren Henry | 60% | 90% |
+| Open men | Josh Knight | 27% | 57% |
+| U23 women | Jessica Armstrong-Milburn | 88% | >99% |
+| U19 girls | Olivia Greenwell | 40% | 93% |
+| U19 boys | Berkley Barnicoat | 26% | 62% |
 
-| Measure | Result |
-|---|---|
-| Podium Brier score | 0.090, vs 0.105 for equal chances (+14% skill) |
-| Calibration | Predicted under 5%: 2% happened. 5–20%: predicted 11%, actual 11%. 20–40%: predicted 28%, actual 29% |
-| Favourites | Won 3 of 12; winner was in the model's top 3 in 5 of 12 |
-| Podium places | 15 of 36 named correctly |
+A GB Rowing Team athlete wins 91% of simulated open men's races and 98% of women's. U23 men is almost all debutants, so the page says plainly that it's too close to call.
 
-The model is honest about what it can't see. Only 31% of 2026 entrants have a BRIC result since 2023, U23 men is almost all debutants, and form from other events isn't in the data.
+**How it works** (`src/predict.py`). The model uses 8,079 results from 10 championships (2015–2021 and 2023–2025):
+1. **Every result becomes a 2k-equivalent pace.** 500m sprints, junior timed pieces and virtual races are converted at +6.49s per 500m per doubling of distance. That rate is fitted on 573 rowers who raced both distances in the same year.
+2. **Projection to 2026.** Fitted on 675 repeat appearances: juniors get 1.7% faster a year, U23s 1.2%, and seniors slow by 0.4%. Junior gains taper into U23, then senior, rates.
+3. **Trust depends on the evidence.** These are robust (MAD-based) residual SDs:
+   - **In-person 2k:** a result within 3% of the winner predicts next year to ±1.1%; back-markers to ±2.1%.
+   - **Converted results:** about ±2.8%.
+   - **Virtual results:** ±3.1%.
+   - **Older results:** each extra year adds ±1.1%.
+
+   Only results nearly as informative as a rower's best count. When someone's form is older or less certain than knowing nothing about them, it's pulled towards the typical finisher in their category (and GB status).
+4. **Debutants** are simulated by resampling real debutant times from that category. GB Rowing Team debutants are kept separate: men median 5:58.0 vs 6:50.2 for other debutants; women 6:53.6 vs 7:41.6.
+5. **20,000 simulated races** per category, with Student-t noise (df = 5) so upsets happen. A toggle adds the historical non-start rate: 32% of GB Rowing Team entrants, 23% of others.
+
+**Model selection and backtest.** Four versions were tested on 36 past races (2016, 2017, 2018, 2023, 2024 and 2025; 1,197 rowers). In each test, rowers' own histories are strictly earlier than the race; general parameters are learned from every other year.
+
+| Version | Podium Brier | Skill vs equal chances | Winner log loss | Favourite won |
+|---|---|---|---|---|
+| Last 3 years only | 0.0649 | +17% | 2.35 | 14/36 |
+| All years | 0.0640 | +18% | 2.35 | 15/36 |
+| All years + population prior | 0.0641 | +18% | 2.43 | 12/36 |
+| **All years + prior only for stale form** (used) | **0.0638** | **+18%** | 2.37 | 14/36 |
+| Equal chances | 0.0781 | 0% | 3.27 | – |
+
+The versions are close; the chosen one is best on Brier score, while "last 3 years" edges it on winner log loss.
+
+How the chosen version performs:
+- **Winners:** in the model's top 3 in 18 of 36 races.
+- **Podium places:** 43 of 108 named correctly.
+- **Calibration:** good below 40% (predicted 1% vs actual 1%, 11% vs 12%, 26% vs 28%). Slightly overconfident between 40% and 80%, though that rests on only 33 rowers.
+
+**Limits:**
+- Only 36% of 2026 entrants have BRIC history.
+- Entries are not a start list.
+- There are no seed times.
+- Rowers are matched by name, so two different rowers with the same name could be merged.
 
 ## Data
 
-| Year | Source | Notes |
+| Year | Source | Used for |
 |---|---|---|
-| 2018 | British Rowing results PDF | Interval splits + stroke rate per 500m |
-| 2019, 2022 | n/a | No published splits (2019 has a medallists list only) |
-| 2020, 2021 | Time-Team | **Excluded**: virtual events rowed at home |
-| 2023–2025 | RaceCreator results service | Splits, rates and cumulative times per 500m |
+| 2015, 2016, 2017 | British Rowing results PDFs | Winning times + forecast history (finish times only) |
+| 2018 | British Rowing results PDF | Pacing analysis (splits + stroke rates), winning times, forecast |
+| 2019 | British Rowing medallists PDF | Winning times + forecast history. The full results site (indoorchampsresults.com) is offline and wasn't archived. |
+| 2020, 2021 | Time-Team | Forecast history only, flagged virtual (rowed at home) |
+| 2022 | – | No results published |
+| 2023–2025 | RaceCreator results service | Pacing analysis, winning times, forecast |
+| 2026 | RaceCreator entry lists | Forecast entrants |
 
-Headline categories only: Open/Women, Lightweight, U23 (incl. lightweight) and Sixth Form 2000m. Masters, para/adaptive and declassified events are excluded.
+Headline categories only: Open/Women, Lightweight, U23 (incl. lightweight) and Sixth Form/U19 2000m. Masters, para/adaptive and declassified events are excluded from the analysis. The forecast history also uses 500m and junior timed events.
 
-Cleaning (`data/processed/data_quality_report.csv`): 959 entries scraped, 142 non-starters/DNFs removed, 1 row removed because its splits did not sum to its finish time (±0.5s). Every category winner cross-checks against British Rowing's published championship records.
+Cleaning (`data/processed/data_quality_report.csv`): for the pacing data, 959 entries were scraped, 142 non-starters/DNFs removed, and 1 row removed because its splits didn't sum to its finish time (±0.5s). Every category winner 2015–2025 cross-checks against British Rowing's published championship records.
 
 ## Method
 
@@ -86,7 +119,9 @@ src/
   build_dataset.py       merge + validation -> data/processed/bric_2000m_splits.csv
   analysis.py            metrics + findings -> rower_metrics.csv, findings.json
   export_web.py          compact JSON for the dashboard -> docs/rowers.json
-  scrape_history.py      every individual BRIC event 2023-2025 (+2018 2k) -> athlete_history.csv
+  scrape_history.py      every individual BRIC event 2015-2025 -> athlete_history.csv
+  parse_legacy.py        2015-2017 results PDFs + 2019 medallists
+  scrape_virtual.py      2020-2021 virtual championships (Time-Team)
   scrape_entries_2026.py BRIC 2026 entry lists -> entries_2026.csv
   predict.py             forecast model, backtest and simulation -> docs/predictions.json
   capture_images.js      PNG exports of dashboard sections (Playwright)
@@ -102,10 +137,10 @@ pip install -r requirements.txt
 cd src
 python build_dataset.py
 python analysis.py
-python export_web.py
-python scrape_history.py
+python scrape_history.py        # also runs parse_legacy.py and scrape_virtual.py
 python scrape_entries_2026.py
 python predict.py
+python export_web.py
 ```
 
 To publish the dashboard with GitHub Pages: open the repo's **Settings**, go to **Pages**, choose **Deploy from a branch**, then select `main` and `/docs`.

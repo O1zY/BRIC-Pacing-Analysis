@@ -87,6 +87,7 @@ table.data th,table.data td{padding:7px 8px;border-bottom:1px solid var(--grid);
 table.data th:first-child,table.data td:first-child{text-align:left}
 table.data th{font-weight:600;color:var(--muted);font-size:13px}
 table.data td.best{font-weight:700}
+table.data th.sel{color:var(--ink)}
 table.data .who{display:block;font-size:12px;color:var(--muted);font-weight:400}
 details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--muted);min-height:32px}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;z-index:9;opacity:0;transition:opacity .1s}
@@ -189,14 +190,15 @@ footer{font-size:13px;color:var(--muted)}
 
 <section class="band rule"><div class="wrap">
   <h2>Winning times, by category and year</h2>
-  <p class="sub note">Fastest time in bold. Hover or tap a time for the winner's splits.</p>
+  <p class="sub note">Every in-person championship with published results. Fastest time in bold; hover or tap for the winner's club and, where published, splits. Responds to the age, sex and weight filters.</p>
   <div class="scroll" style="margin-top:14px"><table class="data" id="t-win"></table></div>
+  <p class="note" style="margin-top:10px">*2019: only the medallists list survives, so winning times but no splits. 2015–2017 results give finishing times only. 2020–2021 were virtual and 2022 has no published results.</p>
 </div></section>
 
 <section class="band rule"><div class="wrap">
   <h2>Method and caveats</h2>
   <div class="method" style="margin-top:16px">
-    <p><b>Source.</b> 2023–2025 results scraped from the official RaceCreator results service; 2018 parsed from British Rowing's published results PDF. 2019 and 2022 have no published splits; 2020 and 2021 were virtual events rowed at home and are excluded.</p>
+    <p><b>Source.</b> 2023–2025 results scraped from the official RaceCreator results service; 2018 parsed from British Rowing's published results PDF. Pacing needs 500m splits, which only exist for those four in-person years. 2015–2017 results give finishing times only, and the full 2019 results site has gone offline (only the medallists list survives), so those years appear in the winning-times table and the forecast but not the pacing charts. 2020 and 2021 were virtual events rowed at home.</p>
     <p><b>Cleaning.</b> 959 entries scraped; non-starters and DNFs removed; one row dropped because its splits didn't sum to its finish time. 816 finishers remain, and every winning time cross-checks against British Rowing's championship records.</p>
     <p><b>Positions.</b> Large categories are rowed across several races on the day, so a "500m leader" is the fastest at 500m across the whole category, not necessarily the person leading the rower next to them.</p>
     <p><b>Archetypes.</b> Fast start = first 500m at least 1% quicker than the middle-1000m average; sprint = last 500m at least 1% quicker. Both: Classic U. Start only: Fly &amp; die. Finish only: Build &amp; sprint. Neither: Even.</p>
@@ -223,7 +225,7 @@ const MIN=5;
 const F={y:'All',a:'All',s:'All',w:'All'};
 const OPTS={y:['All','2018','2023','2024','2025'],a:['All','Senior','U23','Sixth Form'],s:['All','Men','Women'],w:['All','Openweight','Lightweight']};
 const NAMES={y:'Year',a:'Age',s:'Sex',w:'Weight'};
-let ALL=[];const tip=$('#tip');
+let ALL=[],WIN=[];const tip=$('#tip');
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
 const hideTip=()=>tip.style.opacity=0;
 
@@ -316,8 +318,9 @@ function render(){
   const winners=R.filter(r=>r.p===1);
   const yrs=[...new Set(R.map(r=>r.y))].sort();
   $('#t-wprof').innerHTML=`<tr><th>Year</th><th>Races</th>${SEG.map(s=>`<th>${s}</th>`).join('')}</tr>`+yrs.map(y=>{const s=winners.filter(r=>r.y===y&&r.fs>=MIN);return`<tr><td>${y}</td><td>${s.length}</td>${[1,2,3,4].map(i=>{const v=100-mean(s.map(r=>r['x'+i]));return`<td>${isNaN(v)?'–':(v>0?'+':'')+v.toFixed(1)+'%'}</td>`}).join('')}</tr>`}).join('');
-  const cats=[...new Set(winners.map(r=>r.c))].sort((a,b)=>a.length-b.length||a.localeCompare(b));
-  $('#t-win').innerHTML=`<tr><th>Category</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr>`+cats.map(c=>{const ws=yrs.map(y=>winners.find(r=>r.c===c&&r.y===y));const best=Math.min(...ws.filter(Boolean).map(w=>w.f));return`<tr><td>${esc(c)}</td>${ws.map(w=>w?`<td class="${w.f===best?'best':''}" tabindex="0" data-tip="${esc(w.n)} (${esc(w.cl||'no club')})&#10;Splits: ${[w.s1,w.s2,w.s3,w.s4].map(fmt).join(' · ')}&#10;Field: ${w.fs}">${fmt(w.f)}<span class="who">${esc(w.n)}</span></td>`:'<td>–</td>').join('')}</tr>`}).join('');
+  const WW=WIN.filter(r=>(F.a==='All'||r.a===F.a)&&(F.s==='All'||r.s===F.s)&&(F.w==='All'||r.w===F.w)),wy=[...new Set(WIN.map(r=>r.y))].sort();
+  const cats=[...new Set(WW.map(r=>r.c))].sort((a,b)=>a.length-b.length||a.localeCompare(b));
+  $('#t-win').innerHTML=`<tr><th>Category</th>${wy.map(y=>`<th class="${String(y)===F.y?'sel':''}">${y}${y===2019?'*':''}</th>`).join('')}</tr>`+cats.map(c=>{const ws=wy.map(y=>WW.find(r=>r.c===c&&r.y===y));const best=Math.min(...ws.filter(Boolean).map(w=>w.f));return`<tr><td>${esc(c)}</td>${ws.map(w=>w?`<td class="${w.f===best?'best':''}" tabindex="0" data-tip="${esc(w.n)} (${esc(w.cl||'no club')})${w.sp?`&#10;Splits: ${w.sp.map(fmt).join(' · ')}`:''}${w.fs?`&#10;Field: ${w.fs}`:''}">${fmt(w.f)}<span class="who">${esc(w.n)}</span></td>`:'<td>–</td>').join('')}</tr>`}).join('');
   $('#t-win').querySelectorAll('[data-tip]').forEach(d=>{const h=e=>showTip(e.clientX?e:{clientX:d.getBoundingClientRect().left,clientY:d.getBoundingClientRect().bottom},esc(d.dataset.tip).replace(/\n/g,'<br>'));d.addEventListener('pointermove',h);d.addEventListener('focus',h);d.addEventListener('pointerleave',hideTip);d.addEventListener('blur',hideTip)});
 
   /* headline figures */
@@ -326,7 +329,7 @@ function render(){
 }
 $('#tg-heat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#tg-heat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-fetch('rowers.json').then(r=>r.json()).then(d=>{ALL=d;render()}).catch(()=>{$('#figs').innerHTML='<p>Could not load rowers.json. Serve this folder over HTTP (e.g. python -m http.server) rather than opening the file directly.</p>'});
+Promise.all([fetch('rowers.json').then(r=>r.json()),fetch('winners.json').then(r=>r.json()).catch(()=>[])]).then(([d,w])=>{ALL=d;WIN=w;render()}).catch(()=>{$('#figs').innerHTML='<p>Could not load rowers.json. Serve this folder over HTTP (e.g. python -m http.server) rather than opening the file directly.</p>'});
 }
 </script>
 </body>
