@@ -40,7 +40,7 @@ A GB Rowing Team athlete wins 91% of simulated open men's races and 98% of women
 
 **How it works** (`src/predict.py`). The model uses 8,079 results from 10 championships (2015–2021 and 2023–2025):
 1. **Every result becomes a 2k-equivalent pace.** 500m sprints, junior timed pieces and virtual races are converted at +6.49s per 500m per doubling of distance. That rate is fitted on 573 rowers who raced both distances in the same year.
-2. **Projection to 2026.** Fitted on 675 repeat appearances: juniors get 1.7% faster a year, U23s 1.2%, and seniors slow by 0.4%. Junior gains taper into U23, then senior, rates.
+2. **Projection to 2026.** Fitted on 675 repeat appearances: juniors get 1.7% faster a year, U23s 1.1%, and seniors slow by 0.4%. Junior gains taper into U23, then senior, rates.
 3. **Trust depends on the evidence.** These are robust (MAD-based) residual SDs:
    - **In-person 2k:** a result within 3% of the winner predicts next year to ±1.1%; back-markers to ±2.1%.
    - **Converted results:** about ±2.8%.
@@ -49,7 +49,22 @@ A GB Rowing Team athlete wins 91% of simulated open men's races and 98% of women
 
    Only results nearly as informative as a rower's best count. When someone's form is older or less certain than knowing nothing about them, it's pulled towards the typical finisher in their category (and GB status).
 4. **Debutants** are simulated by resampling real debutant times from that category. GB Rowing Team debutants are kept separate: men median 5:58.0 vs 6:50.2 for other debutants; women 6:53.6 vs 7:41.6.
-5. **20,000 simulated races** per category, with Student-t noise (df = 5) so upsets happen. A toggle adds the historical non-start rate: 32% of GB Rowing Team entrants, 23% of others.
+5. **20,000 simulated races** per category, with Student-t noise (df = 5) so upsets happen. The 2026 entry list is treated as the start list.
+
+**What kind of model is it?** A probabilistic forecasting model: a statistical machine-learning pipeline in which every parameter is learned from past results and validated out-of-sample.
+
+| Stage | Technique |
+|---|---|
+| Feature engineering | Paul's-law distance normalisation on log pace (fitted on 573 paired rowers) |
+| Progression | Multiple linear regression (OLS) on log pace: age-stage year effects + source-type fixed effects (675 repeat appearances) |
+| Uncertainty | Heteroscedastic error model with robust MAD variance estimation (by performance level, source type and years elapsed) |
+| Evidence pooling | Inverse-variance (precision) weighting |
+| Thin evidence | Empirical-Bayes normal–normal shrinkage towards the category × GB-status population |
+| Cold start | Non-parametric bootstrap from historical debutant times |
+| Outcome | Monte Carlo simulation (20,000 races per category, Student-t noise) |
+| Selection | Time-aware backtesting of 4 model versions (Brier score, log loss, calibration) |
+
+Why not gradient boosting or a neural network? The target is a finishing order within a field rather than a single number. Only a few hundred rowers have repeat results, and the output has to be a calibrated probability with a reason behind it. A regression with an explicit error model plus simulation delivers that; a black-box model would overfit and couldn't say how confident it is.
 
 **Model selection and backtest.** Four versions were tested on 36 past races (2016, 2017, 2018, 2023, 2024 and 2025; 1,197 rowers). In each test, rowers' own histories are strictly earlier than the race; general parameters are learned from every other year.
 
@@ -70,7 +85,6 @@ How the chosen version performs:
 
 **Limits:**
 - Only 36% of 2026 entrants have BRIC history.
-- Entries are not a start list.
 - There are no seed times.
 - Rowers are matched by name, so two different rowers with the same name could be merged.
 

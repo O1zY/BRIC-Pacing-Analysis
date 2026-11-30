@@ -88,6 +88,7 @@ table.data th,table.data td{padding:7px 8px;border-bottom:1px solid var(--grid);
 table.data th{font-weight:600;color:var(--muted);font-size:13px}
 table.data td.r,table.data th.r{text-align:right}
 table.data tr.pick td{font-weight:600}
+table.tech td{white-space:normal;vertical-align:top}table.tech td:first-child{font-weight:600;white-space:nowrap}table.tech{min-width:720px}
 .yes{font-weight:600}
 .gbrow{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid);font-size:14px}
 .gbbar{height:14px;background:var(--track);border-radius:2px;overflow:hidden}
@@ -125,7 +126,6 @@ footer{font-size:13px;color:var(--muted)}
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Category" id="cats"></div>
-      <label class="chk" for="dns"><input type="checkbox" id="dns"> Include chance of not starting</label>
     </div>
   </div>
 </header>
@@ -167,6 +167,16 @@ footer{font-size:13px;color:var(--muted)}
 </div></section>
 
 <section class="band rule"><div class="wrap">
+  <h2>Under the hood: a probabilistic forecasting model, not a black box</h2>
+  <p>It's a statistical machine-learning pipeline. Every parameter is learned from past results and checked out-of-sample, and each piece is a well-understood technique chosen to suit a small, noisy sports dataset. A regression learns how rowers change from year to year. An error model learns how far each kind of result can be trusted. A Bayesian step handles thin evidence, and a Monte Carlo simulation turns predicted times into win and podium probabilities.</p>
+  <div class="scroll" style="margin-top:18px"><table class="data tech" id="t-tech"></table></div>
+  <div class="grid2 even" style="margin-top:26px">
+    <div><h3>Why not a gradient-boosted tree or a neural network?</h3><p>The target isn't a single number per rower: it's a ranking within a field, and what matters is how likely each finishing order is. Only a few hundred rowers have repeat results, so a flexible black-box model would overfit and couldn't say how sure it is. A regression plus an explicit error model gives calibrated probabilities, and a reason for every forecast that can be shown on the page.</p></div>
+    <div><h3>How it was validated</h3><p id="tech-val"></p></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
   <h2 id="bt-head">Tested on six past championships before being trusted with 2026</h2>
   <div class="grid2">
     <div>
@@ -188,7 +198,7 @@ footer{font-size:13px;color:var(--muted)}
 <section class="band rule"><div class="wrap">
   <h2>Where the data comes from, and what it can't see</h2>
   <p id="sources"></p>
-  <p>Entries are not a start list: since 2023, <span id="dns-gb"></span> of GB Rowing Team entrants and <span id="dns-o"></span> of others didn't start. There are no seed times, so a rower with no BRIC history is forecast from past debutants. Training form, injuries and on-water results aren't in the data. Names are matched exactly, with a first-name-plus-surname fallback for double-barrelled or changed names, so two different rowers with the same name could be merged. International rowers on the World Championship entry list are not included.</p>
+  <p>The 2026 entry list is treated as the start list. There are no seed times, so a rower with no BRIC history is forecast from past debutants. Training form, injuries and on-water results aren't in the data. Names are matched exactly, with a first-name-plus-surname fallback for double-barrelled or changed names, so two different rowers with the same name could be merged. International rowers on the World Championship entry list are not included.</p>
 </div></section>
 </main>
 <footer class="band rule"><div class="wrap">Forecast by Ollie Hanks. Data © British Rowing, RaceCreator and Time-Team results, used for non-commercial analysis. Probabilities are estimates, not betting advice.</div></footer>
@@ -211,7 +221,6 @@ const hideTip=()=>tip.style.opacity=0;
 
 $('#cats').innerHTML=CATS.map(c=>`<button type="button" id="cat-${c.replace(/\s/g,'')}" data-c="${c}" aria-pressed="${c===cat}">${LABEL[c]}</button>`).join('');
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;showAll=false;open.clear();$('#cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCard()});
-$('#dns').addEventListener('change',drawCard);
 $('#more').addEventListener('click',()=>{showAll=!showAll;drawCard()});
 
 /* plain-English reasoning for one rower */
@@ -228,7 +237,7 @@ function why(r,compact){
 }
 
 function drawCard(){
-  const dns=$('#dns').checked,W=dns?'p_win_dns':'p_win',P=dns?'p_podium_dns':'p_podium';
+  const W='p_win',P='p_podium';
   const all=D.predictions.filter(r=>r.category===cat).sort((a,b)=>b[W]-a[W]||b[P]-a[P]||a.pred_time-b.pred_time);
   const hist=all.filter(r=>r.n_prior_results>0).length,fav=all[0],contenders=all.filter(r=>r[W]>=.1).length;
   let head;
@@ -237,7 +246,7 @@ function drawCard(){
   else if(contenders>=3)head=`${fav.name} edges it at ${pc(fav[W])}, but ${contenders} rowers have a 10%+ chance`;
   else head=`${fav.name} is favourite: ${pc(fav[W])} to win, ${pc(fav[P])} to make the podium`;
   $('#cat-head').textContent=head;
-  $('#cat-sub').textContent=`${all.length} entrants, ${hist} with BRIC results to go on. ${dns?'Chances include the risk of not starting.':'Chances assume every entrant starts.'}`;
+  $('#cat-sub').textContent=`${all.length} entrants, ${hist} with BRIC results to go on. The entry list is treated as the start list.`;
   const rows=showAll?all:all.slice(0,12);
   const lo=Math.min(...rows.map(r=>r.pred_lo)),his=rows.map(r=>r.pred_hi).sort((a,b)=>a-b),hi=Math.max(his[Math.floor(his.length*.8)],Math.max(...rows.map(r=>r.pred_time)))+2;
   const X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
@@ -295,12 +304,26 @@ function drawBacktest(){
   if(!el._ro){el._ro=new ResizeObserver(draw);el._ro.observe(el)}draw();
 }
 
+function drawTech(){
+  const m=D.model,b=D.backtest,pr=m.progression_pct_per_year,lv=m.sd_by_level_pct;
+  const rows=[
+   ['Feature engineering','Distance normalisation on log pace (Paul’s law)',`Seconds per 500m added per doubling of distance: ${m.seconds_per_doubling}s, a median estimate from ${m.conversion_pairs} rowers who raced a 2k and a shorter event in the same year. Puts sprints, timed pieces and virtual races on one 2k scale.`],
+   ['Progression model','Multiple linear regression (ordinary least squares) on log pace',`Learns year-on-year change by age stage (junior ${pr.g_junior.toFixed(1)}%, U23 ${pr.g_u23.toFixed(1)}%, senior ${pr.g_senior>0?'+':''}${pr.g_senior.toFixed(1)}% a year), plus a fixed effect for each source type, from ${m.progression_pairs.toLocaleString()} repeat appearances.`],
+   ['Uncertainty model','Heteroscedastic error model with robust (MAD) variance estimation',`Learns that error depends on performance level and source: ±${lv['2k | within 3% of the winner']}% for a front-running 2k up to ±${lv['virtual | within 3% of the winner']}% for a virtual result, plus ±${m.extra_sd_pct_per_year}% per extra year. MAD stops name collisions and one-off disasters from inflating it.`],
+   ['Evidence pooling','Inverse-variance (precision) weighting','Combines a rower’s results, weighting each by how reliable it is. Only results nearly as informative as the best one count.'],
+   ['Shrinkage','Empirical-Bayes normal–normal update','When form is old or indirect, the forecast is pulled towards the category (and GB status) average, in proportion to how uncertain it is.'],
+   ['Cold start','Non-parametric bootstrap from historical debutants','Rowers with no history draw times from real past debutants in their category, with GB Rowing Team debutants modelled separately.'],
+   ['Outcome model','Monte Carlo simulation (20,000 races, Student-t noise, 5 d.f.)','Turns predicted times and uncertainty into win, podium and expected-place probabilities. Heavy tails let upsets happen.'],
+   ['Model selection','Time-aware backtesting across 4 model versions',`Scored by Brier score, log loss and calibration on ${b.races} past races; the best version (${esc(m.variant_label)}) is used for 2026.`]];
+  $('#t-tech').innerHTML=`<tr><th>Stage</th><th>Technique</th><th>What it learns or does</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  $('#tech-val').textContent=`Each past championship (${b.years.join(', ')}) was forecast using only rowers’ earlier results, then scored against what happened: ${b.races} races and ${b.rowers.toLocaleString()} rowers. The chosen model is ${Math.round(b.brier_skill*100)}% more accurate on podiums than equal chances (Brier score ${b.brier.toFixed(4)} vs ${b.brier_naive.toFixed(4)}) and cuts the winner log loss from ${b.winner_logloss_naive.toFixed(2)} to ${b.winner_logloss.toFixed(2)}. When it says 10% or 25%, it happens about that often.`;
+}
+
 function init(){
   const b=D.backtest,m=D.model,p=D.predictions.filter(r=>CATS.includes(r.category));
   $('#figs').innerHTML=[[p.length,'entrants forecast across six categories'],[Math.round(p.filter(r=>r.n_prior_results>0).length/p.length*100)+'%','have BRIC results to go on'],[m.history_results.toLocaleString(),`past results from ${m.history_years.length} championships`],['+'+Math.round(b.brier_skill*100)+'%','more accurate on podiums than equal chances, tested on 36 past races']].map(([v,l])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div></div>`).join('');
   $('#sources').textContent=`Results come from British Rowing's PDFs (2015–2018, plus the 2019 medallists list, the only part of 2019 that survives), Time-Team for the virtual 2020 and 2021 championships, and RaceCreator for 2023–2025. No 2022 results were published. Virtual results count, but the model learns they predict in-person times less reliably (±${m.sd_by_level_pct['virtual | within 3% of the winner']}% vs ±${m.sd_by_level_pct['2k | within 3% of the winner']}% for an in-person 2k).`;
-  $('#dns-gb').textContent=pc(m.dns_rate['GB Rowing Team']);$('#dns-o').textContent=pc(m.dns_rate['Other']);
-  drawCard();drawGB();drawFlow();drawBacktest();
+  drawCard();drawGB();drawFlow();drawTech();drawBacktest();
 }
 fetch('predictions.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#cat-head').textContent='Could not load predictions.json. Serve this folder over HTTP rather than opening the file directly.'});
 }
