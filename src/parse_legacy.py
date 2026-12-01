@@ -128,6 +128,8 @@ def parse_2019_medallists() -> pd.DataFrame:
 def to_history(df: pd.DataFrame) -> pd.DataFrame:
     # individual events with a known distance or duration only (drops relays and adaptive 1km/timed codes)
     keep = df["event"].str.contains(r"\d+m\b|\d+\s*mins?\b", regex=True) & ~df["event"].str.contains("Relay", case=False)
+    # same scope as the 2023-2025 history: no Masters, para/adaptive or declassified events
+    keep &= ~df["event"].str.contains(r"Masters|\(PR|\(AR|\(IR|Para|Adaptive|DeClassified", case=False, regex=True)
     df = df[keep].copy()
     def shape(r):
         ev = r["event"]

@@ -88,6 +88,8 @@ table.data th,table.data td{padding:7px 8px;border-bottom:1px solid var(--grid);
 table.data th{font-weight:600;color:var(--muted);font-size:13px}
 table.data td.r,table.data th.r{text-align:right}
 table.data tr.pick td{font-weight:600}
+#t-var th{white-space:normal;vertical-align:bottom}#t-var td,#t-var th{padding-left:6px;padding-right:6px}
+#k-bt{grid-template-columns:repeat(2,minmax(0,1fr))}
 table.tech td{white-space:normal;vertical-align:top}table.tech td:first-child{font-weight:600;white-space:nowrap}table.tech{min-width:720px}
 .yes{font-weight:600}
 .gbrow{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid);font-size:14px}
@@ -120,7 +122,7 @@ footer{font-size:13px;color:var(--muted)}
     <div class="head">
       <div>
         <h1>BRIC 2026 forecast: who will make the podium?</h1>
-        <p class="lede" id="lede">A model built on every published BRIC result since 2015 gives each 2026 entrant a predicted 2k time and a chance of winning or medalling, from 20,000 simulated races per category. British championship entries, NEC Birmingham, 5–6 December 2026.</p>
+        <p class="lede" id="lede">A model trained on every published BRIC result since 2015 turns each 2026 entrant’s recent championship form into a predicted 2k time, then races the field 20,000 times to give everyone a chance of winning or medalling. British championship entries, NEC Birmingham, 5–6 December 2026.</p>
       </div>
       <div class="figs" id="figs"></div>
     </div>
@@ -176,7 +178,7 @@ footer{font-size:13px;color:var(--muted)}
 
 <section class="band rule"><div class="wrap">
   <h2>Under the hood: a probabilistic forecasting model, not a black box</h2>
-  <p>It's a statistical machine-learning pipeline. Every parameter is learned from past results and checked out-of-sample, and each piece is a well-understood technique chosen to suit a small, noisy sports dataset. A regression learns how rowers change from year to year. An error model learns how far each kind of result can be trusted. A Bayesian step handles thin evidence, and a Monte Carlo simulation turns predicted times into win and podium probabilities.</p>
+  <p>It's a statistical machine-learning pipeline. Every parameter is learned from past results and checked out-of-sample, and each piece is a well-understood technique chosen to suit a small, noisy sports dataset. A regression learns how rowers change from year to year. An error model learns how far each kind of result can be trusted. Past debutants stand in for newcomers, and a Monte Carlo simulation turns predicted times into win and podium probabilities.</p>
   <div class="scroll" style="margin-top:18px"><table class="data tech" id="t-tech"></table></div>
   <div class="grid2 even" style="margin-top:26px">
     <div><h3>Why not a gradient-boosted tree or a neural network?</h3><p>The target isn't a single number per rower: it's a ranking within a field, and what matters is how likely each finishing order is. Only a few hundred rowers have repeat results, so a flexible black-box model would overfit and couldn't say how sure it is. A regression plus an explicit error model gives calibrated probabilities, and a reason for every forecast that can be shown on the page.</p></div>
@@ -195,7 +197,7 @@ footer{font-size:13px;color:var(--muted)}
     </div>
     <div>
       <h3>Choosing the model</h3>
-      <p class="sub">Four versions forecast the same 36 past races. Lower Brier score and log loss are better; the best on Brier score is used for 2026.</p>
+      <p class="sub">Four versions forecast the same 36 past races (lower Brier score and log loss are better). A bootstrap over the races shows whether a gap is real or luck; the simplest version that isn’t significantly worse than the best is used.</p>
       <div class="scroll"><table class="data" id="t-var"></table></div>
       <details style="margin-top:16px"><summary class="note">Show all 36 backtest races</summary><div class="scroll"><table class="data" id="t-bt"></table></div></details>
       <p class="note" style="margin-top:10px">Each race is forecast using only rowers' results from earlier years. The model's general parameters (progression, uncertainty, debutant times) are learned from every other year, because some early years have too few earlier championships to learn from alone.</p>
@@ -206,7 +208,7 @@ footer{font-size:13px;color:var(--muted)}
 <section class="band rule"><div class="wrap">
   <h2>Where the data comes from, and what it can't see</h2>
   <p id="sources"></p>
-  <p>The 2026 entry list is treated as the start list. There are no seed times, so a rower with no BRIC history is forecast from past debutants. Training form, injuries and on-water results aren't in the data. Names are matched exactly, with a first-name-plus-surname fallback for double-barrelled or changed names, so two different rowers with the same name could be merged. International rowers on the World Championship entry list are not included.</p>
+  <p>The 2026 entry list is treated as the start list. There are no seed times, so a rower with no BRIC result since 2023 is forecast from past debutants. Training form, injuries and on-water results aren't in the data. Names are matched exactly, with a first-name-plus-surname fallback for double-barrelled or changed names, so two different rowers with the same name could be merged. International rowers on the World Championship entry list are not included.</p>
 </div></section>
 </main>
 <footer class="band rule"><div class="wrap">Forecast by Ollie Hanks. Data © British Rowing, RaceCreator and Time-Team results, used for non-commercial analysis. Probabilities are estimates, not betting advice.</div></footer>
@@ -235,7 +237,7 @@ $('#more').addEventListener('click',()=>{showAll=!showAll;drawCard()});
 function why(r,compact){
   const ev=r.evidence||[];const hist=ev.filter(e=>!e.prior),pr=ev.find(e=>e.prior);
   let s;
-  if(!hist.length){s=`<p>No BRIC result to go on, so ${esc(r.name)} is forecast from <b>${esc(pr.prior)}</b>: their median was ${pr.projected}, the fastest ${pr.fastest}, and 80% fell between ${pr.range80}. Each simulated race draws a time from those real debutant results.</p>`}
+  if(!hist.length){s=`<p>No BRIC result since ${2026-D.model.lookback_years}, so ${esc(r.name)} is forecast from <b>${esc(pr.prior)}</b>: their median was ${pr.projected}, the fastest ${pr.fastest}, and 80% fell between ${pr.range80}. Each simulated race draws a time from those real debutant results.</p>`}
   else{const b=hist[0];
     s=`<p>Forecast <b>${fmt(r.pred_time)}</b> (80% range ${fmt(r.pred_lo)}–${fmt(r.pred_hi)}). The strongest evidence is <b>${b.year} ${esc(b.event)}: ${esc(b.result)}</b>${b.source!=='2k'?`, which is ${esc(SRC[b.source])} (${b.eq2k})`:''}. ${b.adjust_pct?`Allowing for ${2026-b.year} year${2026-b.year>1?'s':''} of typical change (${sgn(b.adjust_pct)}) projects ${b.projected}.`:''} Because it was ${esc(b.level)}, it's trusted to about ±${b.sd_pct}%.${hist.length>1?` ${hist.length-1} other result${hist.length>2?'s':''} ${hist.length>2?'were':'was'} close enough in reliability to count too.`:''}${pr?` This history is old or indirect, so the forecast is also pulled ${pr.weight}% of the way towards the ${esc(pr.prior.replace(/^Typical/,'typical'))} time (${pr.projected}).`:''}</p>`}
   const rows=ev.map(e=>e.prior?`<tr><td colspan="4">${esc(e.prior)}${e.fastest?` (fastest ${e.fastest})`:''}</td><td class="r">${e.projected}</td><td class="r">${e.sd_pct!=null?'±'+e.sd_pct+'%':''}</td><td class="r">${e.weight}%</td></tr>`
@@ -254,7 +256,7 @@ function drawCard(){
   else if(contenders>=3)head=`${fav.name} edges it at ${pc(fav[W])}, but ${contenders} rowers have a 10%+ chance`;
   else head=`${fav.name} is favourite: ${pc(fav[W])} to win, ${pc(fav[P])} to make the podium`;
   $('#cat-head').textContent=head;
-  $('#cat-sub').textContent=`${all.length} entrants, ${hist} with BRIC results to go on. The entry list is treated as the start list.`;
+  $('#cat-sub').textContent=`${all.length} entrants, ${hist} with a BRIC result since ${2026-D.model.lookback_years}. The entry list is treated as the start list.`;
   const rows=showAll?all:all.slice(0,12);
   const lo=Math.min(...rows.map(r=>r.pred_lo)),his=rows.map(r=>r.pred_hi).sort((a,b)=>a-b),hi=Math.max(his[Math.floor(his.length*.8)],Math.max(...rows.map(r=>r.pred_time)))+2;
   const X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
@@ -266,8 +268,8 @@ function drawCard(){
   const deb=all.filter(r=>r.n_prior_results===0).length;
   $('#flag').hidden=deb<all.length*.4;
   $('#flag').textContent=fav.n_prior_results===0||deb>=all.length*.75
-    ?`${deb} of ${all.length} entrants have no BRIC result, so they are forecast from the same pool of past debutants and have similar chances. Treat this category as low confidence.`
-    :`${deb} of ${all.length} entrants have no BRIC result and are forecast from past debutants, so a newcomer could still upset the favourites.`;
+    ?`${deb} of ${all.length} entrants have no BRIC result since ${2026-D.model.lookback_years}, so they are forecast from the same pool of past debutants and have similar chances. Treat this category as low confidence.`
+    :`${deb} of ${all.length} entrants have no BRIC result since ${2026-D.model.lookback_years} and are forecast from past debutants, so a newcomer could still upset the favourites.`;
 }
 
 function drawGB(){
@@ -282,31 +284,31 @@ function drawGB(){
 function drawFlow(){
   const m=D.model,pr=m.progression_pct_per_year,lv=m.sd_by_level_pct;
   $('#flow').innerHTML=[
-    ['Collect every result',`${m.history_results.toLocaleString()} individual results from ${m.history_years.length} championships (${m.history_years[0]}–${m.history_years.at(-1)}), matched to 2026 entrants by name.`,`${m.history_years.length} years`],
+    ['Collect every result',`${m.history_results.toLocaleString()} individual results from ${m.history_years.length} championships (${m.history_years[0]}–${m.history_years.at(-1)}), matched to 2026 entrants by name. Every year trains the model; each rower’s form is their last ${m.lookback_years} years of results.`,`${m.history_years.length} years`],
     ['Make them comparable',`500m sprints, junior timed pieces and virtual races become a 2k-equivalent pace: ${m.seconds_per_doubling}s per 500m slower for each doubling of distance, fitted on ${m.conversion_pairs} rowers who raced both.`,`+${m.seconds_per_doubling}s / doubling`],
     ['Project to 2026',`From ${m.progression_pairs.toLocaleString()} repeat appearances: juniors get ${Math.abs(pr.g_junior).toFixed(1)}% faster a year, U23s ${Math.abs(pr.g_u23).toFixed(1)}%, seniors ${pr.g_senior>0?'slow by':'improve'} ${Math.abs(pr.g_senior).toFixed(1)}%.`,`${pr.g_junior.toFixed(1)}% / yr junior`],
-    ['Decide how much to trust it',`A 2k within 3% of the winner predicts next year to ±${lv['2k | within 3% of the winner']}%; converted results ±${lv['converted | within 3% of the winner']}%+, virtual ±${lv['virtual | within 3% of the winner']}%. Each extra year adds ±${m.extra_sd_pct_per_year}%. Stale form is pulled towards the category norm; newcomers use past debutants.`,`±${lv['2k | within 3% of the winner']}% best case`],
+    ['Decide how much to trust it',`A 2k within 3% of the winner predicts next year to ±${lv['2k | within 3% of the winner']}%; converted results ±${lv['converted | within 3% of the winner']}%+, virtual ±${lv['virtual | within 3% of the winner']}%. Each extra year adds ±${m.extra_sd_pct_per_year}%. Newcomers are forecast from past debutants.`,`±${lv['2k | within 3% of the winner']}% best case`],
     ['Race it 20,000 times','Every rower’s time is drawn from their forecast (with heavier tails than a normal curve, so upsets happen), the field is ranked, and wins and podiums are counted.','20,000 races']
   ].map(([t,d,k])=>`<div><b>${t}</b>${d}<span class="k">${k}</span></div>`).join('');
   // worked examples: recent champion, GB debutant, stale form
   const P=D.predictions.filter(r=>CATS.includes(r.category));
   const champ=[...P].filter(r=>r.evidence&&r.evidence[0]&&!r.evidence[0].prior&&r.evidence[0].source==='2k'&&r.evidence[0].year>=2024).sort((a,b)=>b.p_win-a.p_win)[0];
   const deb=[...P].filter(r=>r.gb&&r.n_prior_results===0).sort((a,b)=>b.p_win-a.p_win)[0];
-  const stale=[...P].filter(r=>r.evidence&&r.evidence.some(e=>e.prior)&&r.n_prior_results>0).sort((a,b)=>b.p_win-a.p_win)[0];
-  $('#examples').innerHTML=[['Recent champion',champ],['GB Rowing Team debutant',deb],['Old or indirect form',stale]].filter(([,r])=>r).map(([t,r])=>`<div class="ex"><span class="tag">${t} · ${LABEL[r.category]}</span><h3>${esc(r.name)}</h3>${why(r,true)}<div class="res">${pc(r.p_win)} to win · ${pc(r.p_podium)} podium</div></div>`).join('');
+  const conv=[...P].filter(r=>r.evidence&&r.evidence[0]&&!r.evidence[0].prior&&r.evidence[0].source!=='2k').sort((a,b)=>b.p_win-a.p_win)[0];
+  $('#examples').innerHTML=[['Recent champion',champ],['GB Rowing Team debutant',deb],['Form from a different event',conv]].filter(([,r])=>r).map(([t,r])=>`<div class="ex"><span class="tag">${t} · ${LABEL[r.category]}</span><h3>${esc(r.name)}</h3>${why(r,true)}<div class="res">${pc(r.p_win)} to win · ${pc(r.p_podium)} podium</div></div>`).join('');
 }
 
 function drawBacktest(){
   const b=D.backtest,V=b.variants,cal=b.calibration;
   $('#cal-sub').textContent=`Predicted podium chance vs how often it happened: ${b.rowers.toLocaleString()} rowers in ${b.races} races (${b.years.join(', ')}). On the line = well calibrated.`;
   $('#k-bt').innerHTML=[[`+${Math.round(b.brier_skill*100)}%`,'more accurate on podiums than equal chances'],[`${b.favourite_won}/${b.races}`,'favourites won'],[`${b.winner_in_pred_top3}/${b.races}`,'winners were in the model’s top 3'],[`${b.podium_hits}/${b.podium_slots}`,'podium places named correctly']].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
-  $('#t-var').innerHTML=`<tr><th>Version</th><th class="r">Brier</th><th class="r">Skill</th><th class="r">Log loss</th><th class="r">Fav. won</th></tr>`+Object.entries(V).map(([k,v])=>`<tr class="${k===b.chosen_variant?'pick':''}" title="${esc(v.desc)}"><td>${esc(v.label)}${k===b.chosen_variant?' ✓':''}</td><td class="r">${v.brier.toFixed(4)}</td><td class="r">+${Math.round(v.brier_skill*100)}%</td><td class="r">${v.winner_logloss.toFixed(2)}</td><td class="r">${v.favourite_won}/${v.races}</td></tr>`).join('')+`<tr><td>Equal chances for everyone</td><td class="r">${b.brier_naive.toFixed(4)}</td><td class="r">0%</td><td class="r">${b.winner_logloss_naive.toFixed(2)}</td><td class="r">–</td></tr>`;
+  $('#t-var').innerHTML=`<tr><th>Version</th><th class="r">Brier</th><th class="r">Skill</th><th class="r">Log loss</th><th class="r">Fav. won</th><th class="r">Tied with best?</th></tr>`+Object.entries(V).map(([k,v])=>`<tr class="${k===b.chosen_variant?'pick':''}" title="${esc(v.desc)}"><td>${esc(v.label)}${k===b.chosen_variant?' ✓':''}</td><td class="r">${v.brier.toFixed(4)}</td><td class="r">+${Math.round(v.brier_skill*100)}%</td><td class="r">${v.winner_logloss.toFixed(2)}</td><td class="r">${v.favourite_won}/${v.races}</td><td class="r">${k===b.best_brier_variant?'Best':v.tied_with_best?'Yes':'No'}</td></tr>`).join('')+`<tr><td>Equal chances for everyone</td><td class="r">${b.brier_naive.toFixed(4)}</td><td class="r">0%</td><td class="r">${b.winner_logloss_naive.toFixed(2)}</td><td class="r">–</td><td class="r">–</td></tr>`;
   $('#t-bt').innerHTML=`<tr><th>Race</th><th>Favourite</th><th class="r">Win %</th><th>Winner</th><th class="r">Winner's rank</th><th class="r">Podium hits</th></tr>`+b.by_race.map(r=>`<tr><td>${r.year} ${esc(LABEL[r.category]||r.category)}</td><td class="${r.favourite_won?'yes':''}">${esc(r.favourite)}${r.favourite_won?' ✓':''}</td><td class="r">${pc(r.fav_p_win)}</td><td>${esc(r.winner)}</td><td class="r">${r.winner_pred_rank}</td><td class="r">${r.podium_hits}/3</td></tr>`).join('');
   const el=$('#c-cal');
   const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:48,r:16,t:12,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b,X=v=>m.l+iw*v,Y=v=>m.t+ih*(1-v);
     let g='';[0,.25,.5,.75,1].forEach(v=>{g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--grid')}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text><text x="${X(v)}" y="${H-20}" text-anchor="middle">${v*100}%</text>`});
     g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="${css('--axis')}" stroke-width="1.5"/><text x="${m.l+iw}" y="${H-2}" text-anchor="end">predicted podium chance →</text><text x="${m.l+4}" y="${m.t+12}">actual rate</text>`;
-    g+=cal.map((c,i)=>`<circle class="pt" data-i="${i}" cx="${X(c.pred)}" cy="${Y(c.actual)}" r="${Math.max(5,Math.min(22,Math.sqrt(c.n)*1.1))}" fill="${css('--win')}" fill-opacity=".85" stroke="${css('--bg')}" stroke-width="2"/>`).join('');
+    g+=cal.map((c,i)=>`<circle class="pt" data-i="${i}" cx="${X(c.pred)}" cy="${Y(c.actual)}" r="${Math.max(5,Math.min(15,Math.sqrt(c.n)*0.8))}" fill="${css('--win')}" fill-opacity=".85" stroke="${css('--bg')}" stroke-width="2"/>`).join('');
     el.innerHTML=`<svg>${g}</svg>`;
     el.querySelectorAll('.pt').forEach(p=>{const c=cal[+p.dataset.i];p.addEventListener('pointerenter',e=>showTip(e,`<b>${c.n} rowers</b><br>predicted ${pc(c.pred)}, actual ${pc(c.actual)}`));p.addEventListener('pointerleave',hideTip)})};
   if(!el._ro){el._ro=new ResizeObserver(draw);el._ro.observe(el)}draw();
@@ -319,10 +321,10 @@ function drawTech(){
    ['Progression model','Multiple linear regression (ordinary least squares) on log pace',`Learns year-on-year change by age stage (junior ${pr.g_junior.toFixed(1)}%, U23 ${pr.g_u23.toFixed(1)}%, senior ${pr.g_senior>0?'+':''}${pr.g_senior.toFixed(1)}% a year), plus a fixed effect for each source type, from ${m.progression_pairs.toLocaleString()} repeat appearances.`],
    ['Uncertainty model','Heteroscedastic error model with robust (MAD) variance estimation',`Learns that error depends on performance level and source: ±${lv['2k | within 3% of the winner']}% for a front-running 2k up to ±${lv['virtual | within 3% of the winner']}% for a virtual result, plus ±${m.extra_sd_pct_per_year}% per extra year. MAD stops name collisions and one-off disasters from inflating it.`],
    ['Evidence pooling','Inverse-variance (precision) weighting','Combines a rower’s results, weighting each by how reliable it is. Only results nearly as informative as the best one count.'],
-   ['Shrinkage','Empirical-Bayes normal–normal update','When form is old or indirect, the forecast is pulled towards the category (and GB status) average, in proportion to how uncertain it is.'],
+   ['Shrinkage (tested)','Empirical-Bayes normal–normal update','Two versions pulled old or indirect form towards the category (and GB status) average. They didn’t forecast significantly better, so the final model leaves this out.'],
    ['Cold start','Non-parametric bootstrap from historical debutants','Rowers with no history draw times from real past debutants in their category, with GB Rowing Team debutants modelled separately.'],
    ['Outcome model','Monte Carlo simulation (20,000 races, Student-t noise, 5 d.f.)','Turns predicted times and uncertainty into win, podium and expected-place probabilities. Heavy tails let upsets happen.'],
-   ['Model selection','Time-aware backtesting across 4 model versions',`Scored by Brier score, log loss and calibration on ${b.races} past races; the best version (${esc(m.variant_label)}) is used for 2026.`]];
+   ['Model selection','Time-aware backtesting across 4 model versions',`Scored by Brier score, log loss and calibration on ${b.races} past races, with a paired bootstrap (4,000 resamples of the races) to separate real differences from noise. ${Object.values(b.variants).every(v=>v.tied_with_best)?'All four versions were statistically tied, so':'Of the versions within noise of the best,'} the simplest (${esc(m.variant_label.toLowerCase())}) is used for 2026.`]];
   $('#t-tech').innerHTML=`<tr><th>Stage</th><th>Technique</th><th>What it learns or does</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   $('#tech-val').textContent=`Each past championship (${b.years.join(', ')}) was forecast using only rowers’ earlier results, then scored against what happened: ${b.races} races and ${b.rowers.toLocaleString()} rowers. The chosen model is ${Math.round(b.brier_skill*100)}% more accurate on podiums than equal chances (Brier score ${b.brier.toFixed(4)} vs ${b.brier_naive.toFixed(4)}) and cuts the winner log loss from ${b.winner_logloss_naive.toFixed(2)} to ${b.winner_logloss.toFixed(2)}. When it says 10% or 25%, it happens about that often.`;
 }
@@ -339,8 +341,8 @@ function drawScorecard(c){
 
 function init(){
   const b=D.backtest,m=D.model,p=D.predictions.filter(r=>CATS.includes(r.category));
-  $('#figs').innerHTML=[[p.length,'entrants forecast across six categories'],[Math.round(p.filter(r=>r.n_prior_results>0).length/p.length*100)+'%','have BRIC results to go on'],[m.history_results.toLocaleString(),`past results from ${m.history_years.length} championships`],['+'+Math.round(b.brier_skill*100)+'%','more accurate on podiums than equal chances, tested on 36 past races']].map(([v,l])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div></div>`).join('');
-  $('#sources').textContent=`Results come from British Rowing's PDFs (2015–2018, plus the 2019 medallists list, the only part of 2019 that survives), Time-Team for the virtual 2020 and 2021 championships, and RaceCreator for 2023–2025. No 2022 results were published. Virtual results count, but the model learns they predict in-person times less reliably (±${m.sd_by_level_pct['virtual | within 3% of the winner']}% vs ±${m.sd_by_level_pct['2k | within 3% of the winner']}% for an in-person 2k).`;
+  $('#figs').innerHTML=[[p.length,'entrants forecast across six categories'],[Math.round(p.filter(r=>r.n_prior_results>0).length/p.length*100)+'%',`have a BRIC result since ${2026-m.lookback_years}`],[m.history_results.toLocaleString(),`past results from ${m.history_years.length} championships`],['+'+Math.round(b.brier_skill*100)+'%','more accurate on podiums than equal chances, tested on 36 past races']].map(([v,l])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div></div>`).join('');
+  $('#sources').textContent=`Results come from British Rowing's PDFs (2015–2018, plus the 2019 medallists list, the only part of 2019 that survives), Time-Team for the virtual 2020 and 2021 championships, and RaceCreator for 2023–2025. No 2022 results were published. Every year helps train the model, including the virtual years, which it learns predict in-person times less reliably (±${m.sd_by_level_pct['virtual | within 3% of the winner']}% vs ±${m.sd_by_level_pct['2k | within 3% of the winner']}% for an in-person 2k). Rowers’ form comes from the last three championships (2023–2025), so every 2026 forecast rests on in-person results.`;
   drawCard();drawGB();drawFlow();drawTech();drawBacktest();
 }
 fetch('predictions.json').then(r=>r.json()).then(d=>{D=d;init();fetch('scorecard.json').then(r=>r.ok?r.json():null).then(drawScorecard).catch(()=>{})}).catch(()=>{$('#cat-head').textContent='Could not load predictions.json. Serve this folder over HTTP rather than opening the file directly.'});

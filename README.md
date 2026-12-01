@@ -24,69 +24,72 @@ This project scrapes every 500m split, stroke rate and finishing place from the 
 
 ## 2026 podium forecast
 
-`docs/predictions.html` forecasts the BRIC 2026 British championship 2000m entries: Open men, Women, U23 men and women, and U19 boys and girls. Each entrant gets a predicted time with an 80% range, a win chance, a podium chance, and a "why" panel that lists every past result used and how much it counted.
+`docs/predictions.html` forecasts the BRIC 2026 British championship 2000m entries: Open men, Women, U23 men and women, and U19 boys and girls. Each entrant gets a predicted time with an 80% range, a win chance, a podium chance, and a "why" panel that lists every past result used and how much it counted. The entry list is treated as the start list.
 
-**Headline (if everyone starts):**
+**Headline:**
 
 | Category | Favourite | Win | Podium |
 |---|---|---|---|
-| Women | Lauren Henry | 60% | 90% |
-| Open men | Josh Knight | 27% | 57% |
-| U23 women | Jessica Armstrong-Milburn | 88% | >99% |
-| U19 girls | Olivia Greenwell | 40% | 93% |
-| U19 boys | Berkley Barnicoat | 26% | 62% |
+| Women | Lauren Henry | 59% | 92% |
+| Open men | Josh Knight | 26% | 53% |
+| | Tobias Schröder | 15% | 49% |
+| U23 women | Jessica Armstrong-Milburn | 87% | >99% |
+| U19 girls | Olivia Greenwell | 40% | 94% |
+| U19 boys | Berkley Barnicoat | 27% | 64% |
 
-A GB Rowing Team athlete wins 91% of simulated open men's races and 98% of women's. U23 men is almost all debutants, so the page says plainly that it's too close to call.
+A GB Rowing Team athlete wins over 99% of simulated open men's races and 99% of women's. U23 men is almost all newcomers, so the page says plainly that it's too close to call.
 
-**How it works** (`src/predict.py`). The model uses 8,079 results from 10 championships (2015–2021 and 2023–2025):
-1. **Every result becomes a 2k-equivalent pace.** 500m sprints, junior timed pieces and virtual races are converted at +6.49s per 500m per doubling of distance. That rate is fitted on 573 rowers who raced both distances in the same year.
-2. **Projection to 2026.** Fitted on 675 repeat appearances: juniors get 1.7% faster a year, U23s 1.1%, and seniors slow by 0.4%. Junior gains taper into U23, then senior, rates.
+**How it works** (`src/predict.py`). The model is trained on 6,805 individual results from 10 championships (2015–2021 and 2023–2025; Masters, para and adaptive events excluded):
+1. **Every result becomes a 2k-equivalent pace.** 500m sprints, junior timed pieces and virtual races are converted at +6.57s per 500m per doubling of distance. That rate is the median gap for 352 rowers who raced a 2k and a shorter event in the same year (Paul's Law).
+2. **Projection to 2026.** An OLS regression on log pace, fitted on 644 repeat appearances: juniors get 1.7% faster a year, U23s 1.1%, and seniors slow by 0.4%. Junior gains taper into U23, then senior, rates.
 3. **Trust depends on the evidence.** These are robust (MAD-based) residual SDs:
-   - **In-person 2k:** a result within 3% of the winner predicts next year to ±1.1%; back-markers to ±2.1%.
-   - **Converted results:** about ±2.8%.
+   - **In-person 2k:** a result within 3% of the winner predicts next year to ±1.0%; back-markers to ±2.2%.
+   - **Converted results:** about ±2.6%.
    - **Virtual results:** ±3.1%.
-   - **Older results:** each extra year adds ±1.1%.
+   - **Older results:** each extra year adds about ±1.25%.
 
-   Only results nearly as informative as a rower's best count. When someone's form is older or less certain than knowing nothing about them, it's pulled towards the typical finisher in their category (and GB status).
-4. **Debutants** are simulated by resampling real debutant times from that category. GB Rowing Team debutants are kept separate: men median 5:58.0 vs 6:50.2 for other debutants; women 6:53.6 vs 7:41.6.
-5. **20,000 simulated races** per category, with Student-t noise (df = 5) so upsets happen. The 2026 entry list is treated as the start list.
+   A rower's results from the last 3 years (2023–2025) are combined by precision weighting. Only results nearly as informative as their best count.
+4. **Newcomers** (no BRIC result since 2023) are simulated by resampling real debutant times from their category. GB Rowing Team debutants are kept separate: men median 5:58.0 vs 6:50.1 for other debutants; women 6:53.6 vs 7:41.6.
+5. **20,000 simulated races** per category, with Student-t noise (df = 5) so upsets happen.
 
 **What kind of model is it?** A probabilistic forecasting model: a statistical machine-learning pipeline in which every parameter is learned from past results and validated out-of-sample.
 
 | Stage | Technique |
 |---|---|
-| Feature engineering | Paul's-law distance normalisation on log pace (fitted on 573 paired rowers) |
-| Progression | Multiple linear regression (OLS) on log pace: age-stage year effects + source-type fixed effects (675 repeat appearances) |
+| Feature engineering | Paul's-law distance normalisation on log pace (fitted on 352 paired rowers) |
+| Progression | Multiple linear regression (OLS) on log pace: age-stage year effects + source-type fixed effects (644 repeat appearances) |
 | Uncertainty | Heteroscedastic error model with robust MAD variance estimation (by performance level, source type and years elapsed) |
 | Evidence pooling | Inverse-variance (precision) weighting |
-| Thin evidence | Empirical-Bayes normal–normal shrinkage towards the category × GB-status population |
 | Cold start | Non-parametric bootstrap from historical debutant times |
 | Outcome | Monte Carlo simulation (20,000 races per category, Student-t noise) |
-| Selection | Time-aware backtesting of 4 model versions (Brier score, log loss, calibration) |
+| Selection | Time-aware backtesting of 4 model versions, with a paired bootstrap over races to separate real differences from noise |
+| Tested, not used | Empirical-Bayes shrinkage of old or indirect form towards the category × GB-status average |
 
 Why not gradient boosting or a neural network? The target is a finishing order within a field rather than a single number. Only a few hundred rowers have repeat results, and the output has to be a calibrated probability with a reason behind it. A regression with an explicit error model plus simulation delivers that; a black-box model would overfit and couldn't say how confident it is.
 
-**Model selection and backtest.** Four versions were tested on 36 past races (2016, 2017, 2018, 2023, 2024 and 2025; 1,197 rowers). In each test, rowers' own histories are strictly earlier than the race; general parameters are learned from every other year.
+**Model selection and backtest.** Four versions were tested on 36 past races (2016, 2017, 2018, 2023, 2024 and 2025; 1,197 rowers). In each test, rowers' own results are strictly earlier than the race; general parameters are learned from every other year.
 
-| Version | Podium Brier | Skill vs equal chances | Winner log loss | Favourite won |
-|---|---|---|---|---|
-| Last 3 years only | 0.0649 | +17% | 2.35 | 14/36 |
-| All years | 0.0640 | +18% | 2.35 | 15/36 |
-| All years + population prior | 0.0641 | +18% | 2.43 | 12/36 |
-| **All years + prior only for stale form** (used) | **0.0638** | **+18%** | 2.37 | 14/36 |
-| Equal chances | 0.0781 | 0% | 3.27 | – |
+| Version | Podium Brier | Skill vs equal chances | Winner log loss | Favourite won | Brier gap to best (95% range) |
+|---|---|---|---|---|---|
+| **Last 3 years only** (used) | **0.0649** | **+17%** | **2.36** | **14/36** | +0.0010 (−0.0012 to +0.0039) |
+| All years | 0.0640 | +18% | 2.37 | 14/36 | +0.0001 (−0.0006 to +0.0012) |
+| All years + population prior | 0.0641 | +18% | 2.45 | 11/36 | +0.0002 (−0.0007 to +0.0011) |
+| All years + prior only for stale form | 0.0639 | +18% | 2.39 | 13/36 | best |
+| Equal chances | 0.0781 | 0% | 3.27 | – | – |
 
-The versions are close; the chosen one is best on Brier score, while "last 3 years" edges it on winner log loss.
+Every gap's 95% range includes zero: on 36 races the four versions are statistically tied. The simplest is used. It has the best winner log loss, and its forecasts stay stable when the data changes slightly. Older results proved more useful for training the model than as individual form.
 
 How the chosen version performs:
-- **Winners:** in the model's top 3 in 18 of 36 races.
+- **Winners:** in the model's top 3 in 22 of 36 races.
 - **Podium places:** 43 of 108 named correctly.
-- **Calibration:** good below 40% (predicted 1% vs actual 1%, 11% vs 12%, 26% vs 28%). Slightly overconfident between 40% and 80%, though that rests on only 33 rowers.
+- **Calibration:** good below 40% (predicted 1% vs actual 1%, 10% vs 12%, 26% vs 27%). Overconfident between 40% and 80%, though that rests on only 36 rowers.
 
 **Limits:**
-- Only 36% of 2026 entrants have BRIC history.
+- Only 31% of 2026 entrants have a BRIC result since 2023.
 - There are no seed times.
-- Rowers are matched by name, so two different rowers with the same name could be merged.
+- Rowers are matched by name, so two different rowers with the same name could be merged. Age-implausible matches were checked for and none found.
+
+**Race-day scoring:** `src/score_forecast.py` grades the forecast exactly as committed before racing against the official results (`--dry-run` tests it on 2025).
 
 ## Data
 
@@ -102,7 +105,7 @@ How the chosen version performs:
 
 Headline categories only: Open/Women, Lightweight, U23 (incl. lightweight) and Sixth Form/U19 2000m. Masters, para/adaptive and declassified events are excluded from the analysis. The forecast history also uses 500m and junior timed events.
 
-Cleaning (`data/processed/data_quality_report.csv`): for the pacing data, 959 entries were scraped, 142 non-starters/DNFs removed, and 1 row removed because its splits didn't sum to its finish time (±0.5s). Every category winner 2015–2025 cross-checks against British Rowing's published championship records.
+Cleaning (`data/processed/data_quality_report.csv`): for the pacing data, 959 entries were scraped, 142 non-starters/DNFs removed, and 1 row removed because its splits didn't sum to its finish time (±0.5s). All 10 British Rowing championship records in these categories (e.g. Mohamed Sbihi 5:41.8, 2015; Lauren Henry 6:39.8, 2025) match the scraped data exactly.
 
 ## Method
 
@@ -138,6 +141,8 @@ src/
   scrape_virtual.py      2020-2021 virtual championships (Time-Team)
   scrape_entries_2026.py BRIC 2026 entry lists -> entries_2026.csv
   predict.py             forecast model, backtest and simulation -> docs/predictions.json
+  score_forecast.py      grades the frozen forecast against the real results
+  verify_claims.py       checks every number quoted in README and post drafts against the data
   capture_images.js      PNG exports of dashboard sections (Playwright)
 docs/                    interactive dashboard (static, GitHub Pages ready)
 data/processed/          clean dataset, per-rower metrics, winners, findings
@@ -155,6 +160,7 @@ python scrape_history.py        # also runs parse_legacy.py and scrape_virtual.p
 python scrape_entries_2026.py
 python predict.py
 python export_web.py
+python verify_claims.py         # every quoted figure matches the data
 ```
 
 To publish the dashboard with GitHub Pages: open the repo's **Settings**, go to **Pages**, choose **Deploy from a branch**, then select `main` and `/docs`.

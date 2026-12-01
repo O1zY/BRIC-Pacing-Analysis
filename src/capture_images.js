@@ -17,7 +17,7 @@ const PAGES = {
     const tab = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
     await tab.goto(`http://localhost:8765/${page}`);
     await tab.waitForTimeout(1500);
-    const bands = await tab.$$('header.band, main section.band');
+    const bands = await tab.$$('header.band, main section.band:not([hidden])');
     for (let i = 0; i < names.length && i < bands.length; i++) {
       await bands[i].screenshot({ path: path.join(out, names[i] + '.png') });
     }

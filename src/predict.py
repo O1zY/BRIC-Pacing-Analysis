@@ -12,7 +12,8 @@ Model (all in log 500m-pace space, so effects are percentages):
   4. Each entrant's history results are combined by precision weighting. Entrants with no
      history get the category's debutant distribution (GB Rowing Team debutants separately).
      Model variants (recent results only / all years / all years + population prior) are
-     compared on backtests and the best one is used for 2026.
+     compared on backtests; a paired bootstrap over races decides which differences are real,
+     and the simplest version that isn't significantly worse than the best is used for 2026.
   5. Monte Carlo: 20,000 simulated races per category with Student-t noise -> P(win),
      P(podium), expected place; optionally each entrant fails to start at the historical rate.
 """
@@ -250,7 +251,8 @@ def estimate(entries: pd.DataFrame, P: dict, target_year: int, variant: dict, ex
             basis = f"{int(best['year'])} {best['event']}: {result_text(best)}"
         else:
             mu, var, prior_share = float(np.median(deb[3])), deb[1] ** 2, 1.0
-            basis = "No BRIC history: debutant estimate" + (" (GB Rowing Team)" if gb else "")
+            window = f"No BRIC result since {target_year - variant['lookback']}" if variant["lookback"] else "No BRIC history"
+            basis = f"{window}: debutant estimate" + (" (GB Rowing Team)" if gb else "")
         rec = {**e.to_dict(), "gb": gb, "n_prior_results": len(hist), "basis": basis,
                "mu": float(mu), "sd": float(np.sqrt(var)), "p_start": 1 - P["dns"].get(gb, 0.25),
                "debutant": not ev, "deb_samples": deb[3] if not ev else None}
@@ -363,7 +365,27 @@ def backtest(h: pd.DataFrame):
         bt = pd.concat(preds[name], ignore_index=True)
         frames[name] = bt
         comparison[name] = {**score(bt), "label": VARIANTS[name]["label"], "desc": VARIANTS[name]["desc"]}
-    best = min(comparison, key=lambda n: (comparison[n]["brier"], comparison[n]["winner_logloss"]))
+    # Model selection: a paired bootstrap over races asks whether each version's Brier score is
+    # really worse than the best one, or just within the noise of 36 races. Among versions the
+    # data can't tell apart, the simplest (first in VARIANTS) is used: fewer moving parts, and
+    # forecasts that don't jump when the data changes slightly.
+    def race_sse(name):
+        d = frames[name].assign(sq=(frames[name]["p_podium"] - (frames[name]["place"] <= 3)) ** 2)
+        return d.groupby(["year", "category"])["sq"].agg(["sum", "size"])
+    sse = {n: race_sse(n) for n in VARIANTS}
+    best_brier = min(comparison, key=lambda n: comparison[n]["brier"])
+    rng = np.random.default_rng(7)
+    races_idx = sse[best_brier].index
+    boot = rng.integers(0, len(races_idx), size=(4000, len(races_idx)))
+    for name in VARIANTS:
+        a_, b_ = sse[name].loc[races_idx], sse[best_brier].loc[races_idx]
+        diff = (a_["sum"].to_numpy()[boot].sum(1) / a_["size"].to_numpy()[boot].sum(1)
+                - b_["sum"].to_numpy()[boot].sum(1) / b_["size"].to_numpy()[boot].sum(1))
+        lo, hi = np.percentile(diff, [2.5, 97.5])
+        comparison[name].update({"brier_diff_vs_best": round(float(diff.mean()), 5),
+                                 "brier_diff_ci95": [round(float(lo), 5), round(float(hi), 5)],
+                                 "tied_with_best": bool(lo <= 0 <= hi) or name == best_brier})
+    best = next(n for n in VARIANTS if comparison[n]["tied_with_best"])   # simplest tied version
     bt = frames[best].assign(won=lambda d: d["place"] == 1, podium=lambda d: d["place"] <= 3)
     races = []
     for (y, c), g in bt.groupby(["year", "category"]):
@@ -378,7 +400,7 @@ def backtest(h: pd.DataFrame):
     races = pd.DataFrame(races)
     cal = bt.groupby(pd.cut(bt["p_podium"], [-0.01, 0.05, 0.2, 0.4, 0.6, 0.8, 1.0]), observed=True).agg(
         n=("name", "size"), pred=("p_podium", "mean"), actual=("podium", "mean")).round(3)
-    summary = {"chosen_variant": best, "variants": comparison, **comparison[best],
+    summary = {"chosen_variant": best, "best_brier_variant": best_brier, "variants": comparison, **comparison[best],
                "years": BACKTEST_YEARS, "rowers": len(bt),
                "winner_in_pred_top3": int((races["winner_pred_rank"] <= 3).sum()),
                "podium_hits": int(races["podium_hits"].sum()), "podium_slots": int(3 * len(races)),
@@ -407,7 +429,7 @@ def main():
                 for c, g in pred.groupby("category")}
     hist_years = sorted(int(y) for y in h["year"].unique())
     model = {
-        "variant": summary["chosen_variant"], "variant_label": variant["label"],
+        "variant": summary["chosen_variant"], "variant_label": variant["label"], "lookback_years": variant["lookback"],
         "history_years": hist_years, "history_results": int((h["status"] == "OK").sum()),
         "seconds_per_doubling": round(P["B"], 2), "conversion_pairs": P["n_conversion_pairs"],
         "progression_pairs": P["n_pairs"],
