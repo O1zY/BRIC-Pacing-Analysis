@@ -1,0 +1,222 @@
+{
+ "year": 2025,
+ "frozen_commit": null,
+ "status": "scored",
+ "races": 6,
+ "finishers": 137,
+ "favourites_won": 2,
+ "winners_in_top3": 2,
+ "podium_hits": 5,
+ "podium_slots": 18,
+ "brier": 0.0938,
+ "brier_naive": 0.1088,
+ "brier_skill": 0.138,
+ "winner_logloss": 2.468,
+ "not_started": 0,
+ "by_race": [
+  {
+   "category": "Men",
+   "finishers": 37,
+   "entrants": 37,
+   "favourite": "Cedol Dafyd",
+   "favourite_p_win": 0.081,
+   "favourite_won": false,
+   "favourite_place": 7,
+   "winner": "Tobias Schr\u00f6der",
+   "winner_time": "5:47.9",
+   "winner_p_win": 0.034,
+   "winner_pred_rank": 12,
+   "podium": [
+    {
+     "name": "Tobias Schr\u00f6der",
+     "time": "5:47.9",
+     "pred_podium": 0.139
+    },
+    {
+     "name": "Archie Drummond",
+     "time": "5:49.3",
+     "pred_podium": 0.128
+    },
+    {
+     "name": "Callum Dixon",
+     "time": "5:50.6",
+     "pred_podium": 0.208
+    }
+   ],
+   "podium_hits": 0,
+   "rank_rho": 0.87,
+   "time_mae_s": 5.3,
+   "time_mae_n": 20
+  },
+  {
+   "category": "U19 Boys",
+   "finishers": 27,
+   "entrants": 27,
+   "favourite": "Ethan Williams",
+   "favourite_p_win": 0.1,
+   "favourite_won": false,
+   "favourite_place": 10,
+   "winner": "Thomas Pakulis",
+   "winner_time": "6:09.6",
+   "winner_p_win": 0.056,
+   "winner_pred_rank": 12,
+   "podium": [
+    {
+     "name": "Thomas Pakulis",
+     "time": "6:09.6",
+     "pred_podium": 0.16
+    },
+    {
+     "name": "Daniel Corbett",
+     "time": "6:32.3",
+     "pred_podium": 0.155
+    },
+    {
+     "name": "Pauli Joensen",
+     "time": "6:34.7",
+     "pred_podium": 0.158
+    }
+   ],
+   "podium_hits": 0,
+   "rank_rho": 0.276,
+   "time_mae_s": 14.0,
+   "time_mae_n": 13
+  },
+  {
+   "category": "U19 Girls",
+   "finishers": 31,
+   "entrants": 31,
+   "favourite": "Olivia Greenwell",
+   "favourite_p_win": 0.308,
+   "favourite_won": false,
+   "favourite_place": 2,
+   "winner": "Freya Coupe",
+   "winner_time": "7:09.7",
+   "winner_p_win": 0.032,
+   "winner_pred_rank": 8,
+   "podium": [
+    {
+     "name": "Freya Coupe",
+     "time": "7:09.7",
+     "pred_podium": 0.1
+    },
+    {
+     "name": "Olivia Greenwell",
+     "time": "7:14.2",
+     "pred_podium": 0.698
+    },
+    {
+     "name": "Amy Milner",
+     "time": "7:27.7",
+     "pred_podium": 0.053
+    }
+   ],
+   "podium_hits": 1,
+   "rank_rho": 0.323,
+   "time_mae_s": 11.9,
+   "time_mae_n": 15
+  },
+  {
+   "category": "U23 Men",
+   "finishers": 11,
+   "entrants": 11,
+   "favourite": "Herbert Sloan",
+   "favourite_p_win": 0.108,
+   "favourite_won": false,
+   "favourite_place": 3,
+   "winner": "Jacob Steele",
+   "winner_time": "6:09.6",
+   "winner_p_win": 0.096,
+   "winner_pred_rank": 9,
+   "podium": [
+    {
+     "name": "Jacob Steele",
+     "time": "6:09.6",
+     "pred_podium": 0.272
+    },
+    {
+     "name": "Harvey Lunn",
+     "time": "6:16.7",
+     "pred_podium": 0.268
+    },
+    {
+     "name": "Herbert Sloan",
+     "time": "6:19.8",
+     "pred_podium": 0.479
+    }
+   ],
+   "podium_hits": 1,
+   "rank_rho": 0.1,
+   "time_mae_s": 7.9,
+   "time_mae_n": 2
+  },
+  {
+   "category": "U23 Women",
+   "finishers": 9,
+   "entrants": 9,
+   "favourite": "Jessica Milburn",
+   "favourite_p_win": 0.114,
+   "favourite_won": true,
+   "favourite_place": 1,
+   "winner": "Jessica Milburn",
+   "winner_time": "6:59.7",
+   "winner_p_win": 0.114,
+   "winner_pred_rank": 1,
+   "podium": [
+    {
+     "name": "Jessica Milburn",
+     "time": "6:59.7",
+     "pred_podium": 0.336
+    },
+    {
+     "name": "Skye Austin-Burrows",
+     "time": "7:19.5",
+     "pred_podium": 0.333
+    },
+    {
+     "name": "Ella Jones",
+     "time": "7:37.4",
+     "pred_podium": 0.335
+    }
+   ],
+   "podium_hits": 2,
+   "rank_rho": -0.033,
+   "time_mae_s": null,
+   "time_mae_n": 0
+  },
+  {
+   "category": "Women",
+   "finishers": 22,
+   "entrants": 22,
+   "favourite": "Lauren Henry",
+   "favourite_p_win": 0.557,
+   "favourite_won": true,
+   "favourite_place": 1,
+   "winner": "Lauren Henry",
+   "winner_time": "6:39.8",
+   "winner_p_win": 0.557,
+   "winner_pred_rank": 1,
+   "podium": [
+    {
+     "name": "Lauren Henry",
+     "time": "6:39.8",
+     "pred_podium": 0.876
+    },
+    {
+     "name": "Rebecca Wilde",
+     "time": "6:45.8",
+     "pred_podium": 0.182
+    },
+    {
+     "name": "Lauren Irwin",
+     "time": "6:48.4",
+     "pred_podium": 0.184
+    }
+   ],
+   "podium_hits": 1,
+   "rank_rho": 0.807,
+   "time_mae_s": 3.1,
+   "time_mae_n": 4
+  }
+ ]
+}

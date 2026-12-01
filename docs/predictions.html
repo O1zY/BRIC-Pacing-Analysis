@@ -131,7 +131,15 @@ footer{font-size:13px;color:var(--muted)}
 </header>
 
 <main>
-<section class="band"><div class="wrap">
+<section class="band" id="scorecard" hidden><div class="wrap">
+  <h2 id="sc-head">How did the forecast do?</h2>
+  <p class="sub" id="sc-sub"></p>
+  <div class="kpis" id="sc-kpis"></div>
+  <div class="scroll" style="margin-top:18px"><table class="data" id="t-sc"></table></div>
+  <p class="note" style="margin-top:10px">Scored against the forecast exactly as published before racing (git commit <span id="sc-commit"></span>). Chances are rescaled over the rowers who actually raced.</p>
+</div></section>
+
+<section class="band rule"><div class="wrap">
   <h2 id="cat-head"></h2>
   <p class="sub" id="cat-sub"></p>
   <div class="legend"><span><i style="background:var(--ink);width:10px;border-radius:50%"></i>Predicted 2k time, line = 80% range</span><span><i style="background:var(--win)"></i>Win chance</span><span><i style="background:var(--pod)"></i>Podium chance</span><span>Tap a rower to see why</span></div>
@@ -319,13 +327,23 @@ function drawTech(){
   $('#tech-val').textContent=`Each past championship (${b.years.join(', ')}) was forecast using only rowers’ earlier results, then scored against what happened: ${b.races} races and ${b.rowers.toLocaleString()} rowers. The chosen model is ${Math.round(b.brier_skill*100)}% more accurate on podiums than equal chances (Brier score ${b.brier.toFixed(4)} vs ${b.brier_naive.toFixed(4)}) and cuts the winner log loss from ${b.winner_logloss_naive.toFixed(2)} to ${b.winner_logloss.toFixed(2)}. When it says 10% or 25%, it happens about that often.`;
 }
 
+function drawScorecard(c){
+  if(!c||c.status!=='scored')return;
+  $('#scorecard').hidden=false;
+  $('#sc-head').textContent=`Race day verdict: ${c.favourites_won} of ${c.races} favourites won, and ${c.winners_in_top3} winners were in the model's top 3`;
+  $('#sc-sub').textContent=`BRIC ${c.year} results for ${c.finishers} finishers across ${c.races} categories.`;
+  $('#sc-commit').textContent=c.frozen_commit;
+  $('#sc-kpis').innerHTML=[[`${c.favourites_won}/${c.races}`,'favourites won'],[`${c.winners_in_top3}/${c.races}`,'winners in the top 3 forecast'],[`${c.podium_hits}/${c.podium_slots}`,'podium places named'],[`${c.brier_skill>=0?'+':''}${Math.round(c.brier_skill*100)}%`,'podium accuracy vs equal chances']].map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  $('#t-sc').innerHTML=`<tr><th>Category</th><th>Favourite</th><th class="r">Chance</th><th class="r">Finished</th><th>Winner</th><th class="r">Forecast rank</th><th>Podium (forecast podium chance)</th><th class="r">Time error</th></tr>`+c.by_race.map(r=>`<tr><td>${esc(LABEL[r.category]||r.category)}</td><td class="${r.favourite_won?'yes':''}">${esc(r.favourite)}${r.favourite_won?' ✓':''}</td><td class="r">${pc(r.favourite_p_win)}</td><td class="r">${r.favourite_place}</td><td>${esc(r.winner)} <span class="note">${r.winner_time}</span></td><td class="r">${r.winner_pred_rank}</td><td>${r.podium.map(p=>`${esc(p.name)} (${pc(p.pred_podium)})`).join(', ')}</td><td class="r">${r.time_mae_s!=null?`±${r.time_mae_s}s`:'–'}</td></tr>`).join('');
+}
+
 function init(){
   const b=D.backtest,m=D.model,p=D.predictions.filter(r=>CATS.includes(r.category));
   $('#figs').innerHTML=[[p.length,'entrants forecast across six categories'],[Math.round(p.filter(r=>r.n_prior_results>0).length/p.length*100)+'%','have BRIC results to go on'],[m.history_results.toLocaleString(),`past results from ${m.history_years.length} championships`],['+'+Math.round(b.brier_skill*100)+'%','more accurate on podiums than equal chances, tested on 36 past races']].map(([v,l])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div></div>`).join('');
   $('#sources').textContent=`Results come from British Rowing's PDFs (2015–2018, plus the 2019 medallists list, the only part of 2019 that survives), Time-Team for the virtual 2020 and 2021 championships, and RaceCreator for 2023–2025. No 2022 results were published. Virtual results count, but the model learns they predict in-person times less reliably (±${m.sd_by_level_pct['virtual | within 3% of the winner']}% vs ±${m.sd_by_level_pct['2k | within 3% of the winner']}% for an in-person 2k).`;
   drawCard();drawGB();drawFlow();drawTech();drawBacktest();
 }
-fetch('predictions.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#cat-head').textContent='Could not load predictions.json. Serve this folder over HTTP rather than opening the file directly.'});
+fetch('predictions.json').then(r=>r.json()).then(d=>{D=d;init();fetch('scorecard.json').then(r=>r.ok?r.json():null).then(drawScorecard).catch(()=>{})}).catch(()=>{$('#cat-head').textContent='Could not load predictions.json. Serve this folder over HTTP rather than opening the file directly.'});
 }
 </script>
 </body>
