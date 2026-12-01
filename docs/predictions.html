@@ -276,7 +276,7 @@ function drawGB(){
   const rows=[['Men','Open men'],['Women','Women']];
   $('#t-deb').innerHTML=`<tr><th>Debutants</th><th class="r">Rowers</th><th class="r">Median</th><th class="r">Fastest</th></tr>`+rows.flatMap(([k,l])=>[[`${l}, GB Rowing Team`,dp[k+' (GB)']],[`${l}, everyone else`,dp[k]]]).map(([l,x])=>x?`<tr><td>${l}</td><td class="r">${x.n}</td><td class="r">${x.median}</td><td class="r">${x.fastest}</td></tr>`:'').join('');
   const m=g['Men'],w=g['Women'];
-  $('#gb-note').textContent=`${m.gb_entrants} of ${m.entrants} open men and ${w.gb_entrants} of ${w.entrants} women entered as GB Rowing Team. Returning GB rowers bring the fastest recent results, and GB first-timers are forecast from GB debutants, who have historically rowed about a minute faster than other debutants. That combination is why a GB win is the near-certain outcome, and why the real question is which GB rower.`;
+  $('#gb-note').textContent=`${m.gb_entrants} of ${m.entrants} open men and ${w.gb_entrants} of ${w.entrants} women entered as GB Rowing Team. Returning GB rowers bring the fastest recent results, and GB first-timers are forecast from GB debutants, who have historically rowed about 50 seconds faster than other debutants. That combination is why a GB win is the near-certain outcome, and why the real question is which GB rower.`;
 }
 
 function drawFlow(){

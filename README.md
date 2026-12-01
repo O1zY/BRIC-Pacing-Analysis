@@ -17,7 +17,7 @@ This project scrapes every 500m split, stroke rate and finishing place from the 
 | Can you medal from behind? | 25% of medallists were outside the top 3 at 500m; only 9% were outside it at 1500m. |
 | How does the field pace? | 50% "fly & die" (fast start, no sprint). Only 9% pace evenly. |
 | Which pacing wins medals? | Even pacers: 34% podium rate, average finish in the top 28% of the field. Fly & die: 7% podium rate, average finish 56% of the way down. |
-| How hard do people start? | Bottom-quarter finishers row the first 500m 4.5% faster than their own average; the top quarter 1.2%. Start-aggression vs finish percentile: Spearman ρ = 0.45 (p < 0.001). |
+| How hard do people start? | Bottom-quarter finishers row the first 500m 4.5% faster than their own average; the top quarter 1.2%. Start-aggression vs finish percentile: Spearman ρ = 0.46 (p < 0.001). |
 | Where do places change hands? | 500–1000m: 71% of rowers change position, the most of any segment. |
 | Stroke rate? | Top-quarter finishers rate higher throughout and lift by 2.3 spm in the last 500m (bottom quarter: 0.9), while covering more distance per stroke (9.8m vs 8.7m mid-race). |
 | Age and weight? | Fly & die: 57% of sixth form and U23 rowers vs 44% of seniors. Build & sprint: 18% of seniors vs 5% of sixth form. |
@@ -115,7 +115,7 @@ Cleaning (`data/processed/data_quality_report.csv`): for the pacing data, 959 en
   - **Build & sprint:** no fast start, then a sprint finish.
   - **Even:** neither.
 - **Outcome stats** (win, podium, archetype outcomes) use only races of 5+ finishers, so tiny lightweight fields don't inflate podium rates.
-- Rank relationships use Spearman's ρ; archetype differences in finish percentile use Kruskal–Wallis (H = 81, p < 0.001).
+- Rank relationships use Spearman's ρ; archetype differences in finish percentile use Kruskal–Wallis (H = 84, p < 0.001).
 
 ### Caveats
 
