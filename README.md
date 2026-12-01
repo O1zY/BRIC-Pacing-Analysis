@@ -163,7 +163,7 @@ python export_web.py
 python verify_claims.py         # every quoted figure matches the data
 ```
 
-To publish the dashboard with GitHub Pages: open the repo's **Settings**, go to **Pages**, choose **Deploy from a branch**, then select `main` and `/docs`.
+The dashboard is published with GitHub Pages from `main` → `/docs`: https://o1zy.github.io/BRIC-Pacing-Analysis/ (forecast: https://o1zy.github.io/BRIC-Pacing-Analysis/predictions.html). `capture_images.js` is optional and needs Node.js with Playwright.
 
 Raw pages are cached in `data/raw/`, so re-runs don't hit the results sites again.
 
