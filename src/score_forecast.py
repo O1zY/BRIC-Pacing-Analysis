@@ -25,7 +25,7 @@ from common import DOCS, PROCESSED, RAW, USER_AGENT, fmt_time, normalise_categor
 from predict import MAIN, PRIOR_CAT, alias, norm
 from scrape_racecreator import list_categories
 
-FROZEN_COMMIT = "4f1243c"          # last commit before racing; holds the published forecast
+FROZEN_COMMIT = "068e847"          # last commit before racing; holds the published forecast
 RESULTS_2026 = "https://racecreator.online/BRIC26/Results"
 BRIC26 = {"BRIC Open 2000m": "Men", "BRIC Women 2000m": "Women", "BRIC Under 23 Open 2000m": "U23 Men",
           "BRIC Under 23 Women 2000m": "U23 Women", "BRIC U19 Boys 2000m": "U19 Boys",
