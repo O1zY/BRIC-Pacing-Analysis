@@ -4,7 +4,7 @@ How do people pace a 2000m ergo race, and does it decide who wins?
 
 This project scrapes every 500m split, stroke rate and finishing place from the **British Rowing Indoor Championships (BRIC)** 2000m events and analyses pacing across 816 finishers from the in-person championships of 2018, 2023, 2024 and 2025.
 
-**Interactive dashboard:** `docs/index.html` (filter by year, age group, sex and weight). **2026 forecast:** `docs/predictions.html`. Serve it with `python -m http.server --directory docs` and open http://localhost:8000, or publish `docs/` with GitHub Pages.
+**Live dashboard:** https://o1zy.github.io/bric-pacing-analysis/ (source: `docs/index.html`) (filter by year, age group, sex and weight). **2026 forecast:** `docs/predictions.html`. Serve it with `python -m http.server --directory docs` and open http://localhost:8000, or publish `docs/` with GitHub Pages.
 
 ![Pacing profile](assets/images/02-pacing-profile.png)
 
