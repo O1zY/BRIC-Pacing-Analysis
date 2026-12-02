@@ -1,12 +1,14 @@
-"""Check every number quoted in the README and post drafts against the data files.
+"""Check every number quoted in the README (and, optionally, post drafts) against the data files.
 
-    python verify_claims.py
+    python verify_claims.py                       # README only
+    python verify_claims.py path/to/drafts.md     # README + drafts kept outside the repo
 
 Each check recomputes a figure from data/processed and confirms the exact text appears in the
 documents. Run it after re-running the pipeline, before publishing anything.
 """
 import json
 import pathlib
+import sys
 
 import pandas as pd
 
@@ -17,7 +19,7 @@ o = json.loads((P / "predictions_2026.json").read_text())
 m, b = o["model"], o["backtest"]
 pred = pd.DataFrame(o["predictions"])
 readme = (ROOT / "README.md").read_text()
-post = (ROOT / "POST_DRAFTS.md").read_text()
+post = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) > 1 else None
 q = pd.read_csv(P / "data_quality_report.csv", index_col=0)["count"]
 w = json.loads((ROOT / "docs" / "winners.json").read_text())
 
@@ -86,12 +88,16 @@ checks = [
 bad = 0
 for name, text, docs in checks:
     for d, label in ((readme, "README"), (post, "DRAFTS")):
+        if d is None:
+            continue
         if any(d is x for x in docs) and text not in d:
             bad += 1
             print(f"MISSING  {name}: '{text}' not found in {label}")
 # GB share wording
 gbm, gbw = m["gb_share"]["Men"]["p_gb_wins"], m["gb_share"]["Women"]["p_gb_wins"]
 for d, label in ((readme, "README"), (post, "DRAFTS")):
+    if d is None:
+        continue
     if ("over 99%" if gbm > 0.99 else pc(gbm)) not in d or pc(gbw) not in d:
         bad += 1
         print(f"MISSING  GB share wording in {label}")

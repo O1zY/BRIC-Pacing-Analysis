@@ -1,4 +1,4 @@
-// Renders both dashboard pages and saves each section as a 2x PNG as images.
+// Renders both dashboard pages and saves each section as a 2x PNG image.
 // Usage: python -m http.server 8765 --directory docs   (in another terminal), then: node src/capture_images.js
 const { chromium } = require('playwright');
 const path = require('path');
