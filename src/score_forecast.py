@@ -4,6 +4,7 @@ The forecast is read from the git commit made BEFORE the championships (FROZEN_C
 score can't be improved after the fact by re-running the model.
 
     python score_forecast.py              # score 2026 (run after the racing on 5 Dec 2026)
+    python score_forecast.py --saved      # score 2026 from result pages already in data/raw/racecreator/2026
     python score_forecast.py --dry-run    # test the whole pipeline on 2025 results vs the 2025 backtest
 
 Outputs data/processed/forecast_scorecard_<year>.json and docs/scorecard.json (2026 only).
@@ -26,7 +27,9 @@ from predict import MAIN, PRIOR_CAT, alias, norm
 from scrape_racecreator import list_categories
 
 FROZEN_COMMIT = "068e847"          # last commit before racing; holds the published forecast
-RESULTS_2026 = "https://racecreator.online/BRIC26/Results"
+RESULTS_2026 = "https://ergresults.com/BRIC26/Results"   # racecreator.online/BRIC26 redirects here
+SAVED_IDS = {"6553": "Men", "6555": "Women", "6561": "U23 Men", "6563": "U23 Women",
+             "6685": "U19 Boys", "6687": "U19 Girls"}  # BRIC 2026 result pages (record ids)
 BRIC26 = {"BRIC Open 2000m": "Men", "BRIC Women 2000m": "Women", "BRIC Under 23 Open 2000m": "U23 Men",
           "BRIC Under 23 Women 2000m": "U23 Women", "BRIC U19 Boys 2000m": "U19 Boys",
           "BRIC U19 Girls 2000m": "U19 Girls"}
@@ -71,6 +74,16 @@ def fetch_2026() -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+def results_2026_saved() -> pd.DataFrame:
+    """2026 results from pages already saved under data/raw/racecreator/2026/ (e.g. fetched by
+    another route when this machine can't reach the results host)."""
+    out = []
+    for rid, cat in SAVED_IDS.items():
+        path = RAW / "racecreator" / "2026" / f"results_{rid}.html"
+        out.append(parse_results(path.read_text(encoding="utf-8")).assign(category=cat))
+    return pd.concat(out, ignore_index=True)
+
+
 def results_2025_dry_run() -> pd.DataFrame:
     """2025 results from the cached RaceCreator pages, labelled like the 2026 categories."""
     idx = (RAW / "racecreator" / "2025" / "index.html").read_text(encoding="utf-8")
@@ -112,24 +125,36 @@ def match(pred: pd.DataFrame, res: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def score(m: pd.DataFrame) -> dict:
-    """Score the forecast on the rowers who actually finished."""
+def score(m: pd.DataFrame, res: pd.DataFrame) -> dict:
+    """Score the forecast on the forecast rowers who finished, using the OFFICIAL places, so a
+    finisher who wasn't on the entry list the forecast used still takes their real place."""
     fin = m[m["actual_place"].notna()].copy()
     if fin.empty:
         return {"status": "no results yet", "races": 0}
-    fin["place"] = fin.groupby("category")["actual_finish"].rank(method="min")  # BRIC-only ranking
+    fin["place"] = fin["actual_place"].astype(int)
     fin["won"], fin["podium"] = fin["place"] == 1, fin["place"] <= 3
-    races, briers, naive = [], [], []
+    forecast_keys = {(c, norm(n)) for c, n in zip(m["category"], m["name"])} | \
+                    {(c, alias(norm(n))) for c, n in zip(m["category"], m["name"])}
+    races, briers, naive, w_pw = [], [], [], []
     for cat, g in fin.groupby("category"):
         g = g.copy()
+        official = res[(res["category"] == cat) & res["place"].notna()].sort_values("place")
+        unforecast = [r["name"] for _, r in official.iterrows()
+                      if (cat, norm(r["name"])) not in forecast_keys and (cat, alias(norm(r["name"]))) not in forecast_keys]
         # renormalise forecast chances over the rowers who actually raced
         g["pw"] = g["p_win"] / g["p_win"].sum()
         g["pp"] = g["p_podium"] * min(3, len(g)) / g["p_podium"].sum()
         g["pp"] = g["pp"].clip(upper=1)
         fav = g.loc[g["pw"].idxmax()]
-        winner = g.loc[g["won"]].iloc[0]
         top3 = set(g.nlargest(3, "pp")["name"])
-        actual3 = g.loc[g["podium"]].sort_values("place")
+        actual3 = official.head(3)
+        win_row = official.iloc[0]
+        wf = g.loc[g["won"]]
+        winner_pw = float(wf["pw"].iloc[0]) if len(wf) else None
+        winner_rank = int(g["pw"].rank(ascending=False, method="min")[wf.index[0]]) if len(wf) else None
+        if winner_pw is not None:
+            w_pw.append(winner_pw)
+        pp_by = {norm(n): float(v) for n, v in zip(g["name"], g["pp"])}
         hist = g[g["n_prior_results"] > 0]
         mae = float((hist["pred_time"] - hist["actual_finish"]).abs().mean()) if len(hist) else None
         briers.append(((g["pp"] - g["podium"]) ** 2).tolist())
@@ -138,26 +163,27 @@ def score(m: pd.DataFrame) -> dict:
             "category": cat, "finishers": len(g), "entrants": int((m["category"] == cat).sum()),
             "favourite": fav["name"], "favourite_p_win": round(float(fav["pw"]), 3), "favourite_won": bool(fav["won"]),
             "favourite_place": int(fav["place"]),
-            "winner": winner["name"], "winner_time": fmt_time(winner["actual_finish"]),
-            "winner_p_win": round(float(winner["pw"]), 3),
-            "winner_pred_rank": int(g["pw"].rank(ascending=False, method="min")[winner.name]),
-            "podium": [{"name": r["name"], "time": fmt_time(r["actual_finish"]), "pred_podium": round(float(r["pp"]), 3)}
+            "winner": win_row["name"], "winner_time": fmt_time(win_row["finish"]),
+            "winner_p_win": None if winner_pw is None else round(winner_pw, 3),
+            "winner_pred_rank": winner_rank,
+            "podium": [{"name": r["name"], "time": fmt_time(r["finish"]),
+                        "pred_podium": None if norm(r["name"]) not in pp_by else round(pp_by[norm(r["name"])], 3)}
                        for _, r in actual3.iterrows()],
-            "podium_hits": len(top3 & set(actual3["name"])),
+            "podium_hits": len({norm(x) for x in top3} & {norm(x) for x in actual3["name"]}),
+            "not_forecast_finishers": unforecast,
             "rank_rho": round(float(stats.spearmanr(g["exp_place"], g["place"])[0]), 3) if len(g) > 2 else None,
             "time_mae_s": None if mae is None else round(mae, 1), "time_mae_n": int(len(hist)),
         })
     b = float(np.mean(sum(briers, [])))
     b0 = float(np.mean(sum(naive, [])))
-    w = fin[fin["won"]]
-    w_pw = [r["winner_p_win"] for r in races]
     return {
         "status": "scored", "races": len(races), "finishers": int(len(fin)),
         "favourites_won": int(sum(r["favourite_won"] for r in races)),
-        "winners_in_top3": int(sum(r["winner_pred_rank"] <= 3 for r in races)),
+        "winners_in_top3": int(sum((r["winner_pred_rank"] or 99) <= 3 for r in races)),
         "podium_hits": int(sum(r["podium_hits"] for r in races)), "podium_slots": 3 * len(races),
         "brier": round(b, 4), "brier_naive": round(b0, 4), "brier_skill": round(1 - b / b0, 3),
-        "winner_logloss": round(float(-np.mean(np.log(np.clip(w_pw, 1e-3, 1)))), 3),
+        "winner_logloss": round(float(-np.mean(np.log(np.clip(w_pw, 1e-3, 1)))), 3) if w_pw else None,
+        "winner_logloss_naive": round(float(-np.mean([np.log(1 / r["finishers"]) for r in races if r["winner_p_win"] is not None])), 3) if w_pw else None,
         "not_started": int((m["actual_status"] != "OK").sum()),
         "by_race": races,
     }
@@ -166,14 +192,15 @@ def score(m: pd.DataFrame) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="test on 2025 results vs the 2025 backtest")
+    ap.add_argument("--saved", action="store_true", help="score 2026 from results pages already saved in data/raw")
     args = ap.parse_args()
     if args.dry_run:
         bt = pd.read_csv(PROCESSED / "backtest_predictions.csv").query("year == 2025")
         pred = bt[["category", "name", "club", "n_prior_results", "pred_time", "p_win", "p_podium", "exp_place"]]
         res, year = results_2025_dry_run(), 2025
     else:
-        pred, res, year = frozen_forecast(), fetch_2026(), 2026
-    card = {"year": year, "frozen_commit": None if args.dry_run else FROZEN_COMMIT, **score(match(pred, res))}
+        pred, res, year = frozen_forecast(), (results_2026_saved() if args.saved else fetch_2026()), 2026
+    card = {"year": year, "frozen_commit": None if args.dry_run else FROZEN_COMMIT, **score(match(pred, res), res)}
     (PROCESSED / f"forecast_scorecard_{year}{'_dryrun' if args.dry_run else ''}.json").write_text(json.dumps(card, indent=1, default=str))
     if not args.dry_run and card["status"] == "scored":
         (DOCS / "scorecard.json").write_text(json.dumps(card, separators=(",", ":"), default=str))

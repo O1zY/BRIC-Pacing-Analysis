@@ -4,82 +4,85 @@
  "status": "scored",
  "races": 6,
  "finishers": 137,
- "favourites_won": 2,
- "winners_in_top3": 2,
- "podium_hits": 5,
+ "favourites_won": 1,
+ "winners_in_top3": 3,
+ "podium_hits": 7,
  "podium_slots": 18,
- "brier": 0.0938,
+ "brier": 0.094,
  "brier_naive": 0.1088,
- "brier_skill": 0.138,
- "winner_logloss": 2.468,
+ "brier_skill": 0.136,
+ "winner_logloss": 2.537,
+ "winner_logloss_naive": 3.004,
  "not_started": 0,
  "by_race": [
   {
    "category": "Men",
    "finishers": 37,
    "entrants": 37,
-   "favourite": "Cedol Dafyd",
-   "favourite_p_win": 0.081,
+   "favourite": "Sam Nunn",
+   "favourite_p_win": 0.067,
    "favourite_won": false,
-   "favourite_place": 7,
+   "favourite_place": 10,
    "winner": "Tobias Schr\u00f6der",
    "winner_time": "5:47.9",
-   "winner_p_win": 0.034,
-   "winner_pred_rank": 12,
+   "winner_p_win": 0.021,
+   "winner_pred_rank": 16,
    "podium": [
     {
      "name": "Tobias Schr\u00f6der",
      "time": "5:47.9",
-     "pred_podium": 0.139
+     "pred_podium": 0.095
     },
     {
      "name": "Archie Drummond",
      "time": "5:49.3",
-     "pred_podium": 0.128
+     "pred_podium": 0.186
     },
     {
      "name": "Callum Dixon",
      "time": "5:50.6",
-     "pred_podium": 0.208
+     "pred_podium": 0.147
     }
    ],
-   "podium_hits": 0,
-   "rank_rho": 0.87,
-   "time_mae_s": 5.3,
-   "time_mae_n": 20
+   "podium_hits": 1,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.891,
+   "time_mae_s": 4.4,
+   "time_mae_n": 14
   },
   {
    "category": "U19 Boys",
    "finishers": 27,
    "entrants": 27,
    "favourite": "Ethan Williams",
-   "favourite_p_win": 0.1,
+   "favourite_p_win": 0.098,
    "favourite_won": false,
    "favourite_place": 10,
    "winner": "Thomas Pakulis",
    "winner_time": "6:09.6",
    "winner_p_win": 0.056,
-   "winner_pred_rank": 12,
+   "winner_pred_rank": 15,
    "podium": [
     {
      "name": "Thomas Pakulis",
      "time": "6:09.6",
-     "pred_podium": 0.16
+     "pred_podium": 0.161
     },
     {
      "name": "Daniel Corbett",
      "time": "6:32.3",
-     "pred_podium": 0.155
+     "pred_podium": 0.156
     },
     {
      "name": "Pauli Joensen",
      "time": "6:34.7",
-     "pred_podium": 0.158
+     "pred_podium": 0.159
     }
    ],
    "podium_hits": 0,
-   "rank_rho": 0.276,
-   "time_mae_s": 14.0,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.438,
+   "time_mae_s": 13.6,
    "time_mae_n": 13
   },
   {
@@ -87,13 +90,13 @@
    "finishers": 31,
    "entrants": 31,
    "favourite": "Olivia Greenwell",
-   "favourite_p_win": 0.308,
+   "favourite_p_win": 0.319,
    "favourite_won": false,
    "favourite_place": 2,
    "winner": "Freya Coupe",
    "winner_time": "7:09.7",
-   "winner_p_win": 0.032,
-   "winner_pred_rank": 8,
+   "winner_p_win": 0.034,
+   "winner_pred_rank": 5,
    "podium": [
     {
      "name": "Freya Coupe",
@@ -103,7 +106,7 @@
     {
      "name": "Olivia Greenwell",
      "time": "7:14.2",
-     "pred_podium": 0.698
+     "pred_podium": 0.749
     },
     {
      "name": "Amy Milner",
@@ -112,8 +115,9 @@
     }
    ],
    "podium_hits": 1,
-   "rank_rho": 0.323,
-   "time_mae_s": 11.9,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.475,
+   "time_mae_s": 12.0,
    "time_mae_n": 15
   },
   {
@@ -121,66 +125,68 @@
    "finishers": 11,
    "entrants": 11,
    "favourite": "Herbert Sloan",
-   "favourite_p_win": 0.108,
+   "favourite_p_win": 0.102,
    "favourite_won": false,
    "favourite_place": 3,
    "winner": "Jacob Steele",
    "winner_time": "6:09.6",
-   "winner_p_win": 0.096,
-   "winner_pred_rank": 9,
+   "winner_p_win": 0.101,
+   "winner_pred_rank": 2,
    "podium": [
     {
      "name": "Jacob Steele",
      "time": "6:09.6",
-     "pred_podium": 0.272
+     "pred_podium": 0.271
     },
     {
      "name": "Harvey Lunn",
      "time": "6:16.7",
-     "pred_podium": 0.268
+     "pred_podium": 0.275
     },
     {
      "name": "Herbert Sloan",
      "time": "6:19.8",
-     "pred_podium": 0.479
+     "pred_podium": 0.491
     }
    ],
-   "podium_hits": 1,
-   "rank_rho": 0.1,
-   "time_mae_s": 7.9,
+   "podium_hits": 2,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.136,
+   "time_mae_s": 8.0,
    "time_mae_n": 2
   },
   {
    "category": "U23 Women",
    "finishers": 9,
    "entrants": 9,
-   "favourite": "Jessica Milburn",
+   "favourite": "Eva Bolton-Lake",
    "favourite_p_win": 0.114,
-   "favourite_won": true,
-   "favourite_place": 1,
+   "favourite_won": false,
+   "favourite_place": 5,
    "winner": "Jessica Milburn",
    "winner_time": "6:59.7",
    "winner_p_win": 0.114,
-   "winner_pred_rank": 1,
+   "winner_pred_rank": 2,
    "podium": [
     {
      "name": "Jessica Milburn",
      "time": "6:59.7",
-     "pred_podium": 0.336
+     "pred_podium": 0.337
     },
     {
      "name": "Skye Austin-Burrows",
      "time": "7:19.5",
-     "pred_podium": 0.333
+     "pred_podium": 0.33
     },
     {
      "name": "Ella Jones",
      "time": "7:37.4",
-     "pred_podium": 0.335
+     "pred_podium": 0.331
     }
    ],
-   "podium_hits": 2,
-   "rank_rho": -0.033,
+   "podium_hits": 1,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.033,
    "time_mae_s": null,
    "time_mae_n": 0
   },
@@ -189,34 +195,35 @@
    "finishers": 22,
    "entrants": 22,
    "favourite": "Lauren Henry",
-   "favourite_p_win": 0.557,
+   "favourite_p_win": 0.536,
    "favourite_won": true,
    "favourite_place": 1,
    "winner": "Lauren Henry",
    "winner_time": "6:39.8",
-   "winner_p_win": 0.557,
+   "winner_p_win": 0.536,
    "winner_pred_rank": 1,
    "podium": [
     {
      "name": "Lauren Henry",
      "time": "6:39.8",
-     "pred_podium": 0.876
+     "pred_podium": 0.878
     },
     {
      "name": "Rebecca Wilde",
      "time": "6:45.8",
-     "pred_podium": 0.182
+     "pred_podium": 0.179
     },
     {
      "name": "Lauren Irwin",
      "time": "6:48.4",
-     "pred_podium": 0.184
+     "pred_podium": 0.177
     }
    ],
-   "podium_hits": 1,
-   "rank_rho": 0.807,
-   "time_mae_s": 3.1,
-   "time_mae_n": 4
+   "podium_hits": 2,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.794,
+   "time_mae_s": 2.6,
+   "time_mae_n": 3
   }
  ]
 }

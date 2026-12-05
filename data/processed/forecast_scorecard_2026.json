@@ -1,6 +1,229 @@
 {
  "year": 2026,
  "frozen_commit": "068e847",
- "status": "no results yet",
- "races": 0
+ "status": "scored",
+ "races": 6,
+ "finishers": 116,
+ "favourites_won": 2,
+ "winners_in_top3": 4,
+ "podium_hits": 9,
+ "podium_slots": 18,
+ "brier": 0.093,
+ "brier_naive": 0.1164,
+ "brier_skill": 0.201,
+ "winner_logloss": 1.672,
+ "winner_logloss_naive": 2.757,
+ "not_started": 46,
+ "by_race": [
+  {
+   "category": "Men",
+   "finishers": 31,
+   "entrants": 46,
+   "favourite": "Josh Knight",
+   "favourite_p_win": 0.295,
+   "favourite_won": false,
+   "favourite_place": 2,
+   "winner": "Harry Geffen",
+   "winner_time": "5:40.4",
+   "winner_p_win": 0.03,
+   "winner_pred_rank": 15,
+   "podium": [
+    {
+     "name": "Harry Geffen",
+     "time": "5:40.4",
+     "pred_podium": 0.097
+    },
+    {
+     "name": "Josh Knight",
+     "time": "5:43.0",
+     "pred_podium": 0.607
+    },
+    {
+     "name": "Tom Digby",
+     "time": "5:44.4",
+     "pred_podium": 0.101
+    }
+   ],
+   "podium_hits": 1,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.804,
+   "time_mae_s": 5.9,
+   "time_mae_n": 13
+  },
+  {
+   "category": "U19 Boys",
+   "finishers": 28,
+   "entrants": 41,
+   "favourite": "Rocco Harris",
+   "favourite_p_win": 0.044,
+   "favourite_won": false,
+   "favourite_place": 17,
+   "winner": "James Spencer",
+   "winner_time": "6:19.2",
+   "winner_p_win": 0.041,
+   "winner_pred_rank": 11,
+   "podium": [
+    {
+     "name": "James Spencer",
+     "time": "6:19.2",
+     "pred_podium": 0.12
+    },
+    {
+     "name": "Tristan Michaelides",
+     "time": "6:23.8",
+     "pred_podium": 0.124
+    },
+    {
+     "name": "Seb Burdin",
+     "time": "6:28.3",
+     "pred_podium": 0.118
+    }
+   ],
+   "podium_hits": 1,
+   "not_forecast_finishers": [],
+   "rank_rho": -0.061,
+   "time_mae_s": 11.2,
+   "time_mae_n": 4
+  },
+  {
+   "category": "U19 Girls",
+   "finishers": 24,
+   "entrants": 30,
+   "favourite": "Olivia Greenwell",
+   "favourite_p_win": 0.433,
+   "favourite_won": false,
+   "favourite_place": 2,
+   "winner": "Florence Venables",
+   "winner_time": "7:11.3",
+   "winner_p_win": 0.328,
+   "winner_pred_rank": 2,
+   "podium": [
+    {
+     "name": "Florence Venables",
+     "time": "7:11.3",
+     "pred_podium": 0.844
+    },
+    {
+     "name": "Olivia Greenwell",
+     "time": "7:11.8",
+     "pred_podium": 1.0
+    },
+    {
+     "name": "Jasmine Christmas",
+     "time": "7:24.1",
+     "pred_podium": 0.062
+    }
+   ],
+   "podium_hits": 2,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.47,
+   "time_mae_s": 10.7,
+   "time_mae_n": 8
+  },
+  {
+   "category": "U23 Men",
+   "finishers": 7,
+   "entrants": 9,
+   "favourite": "Freddie Cox",
+   "favourite_p_win": 0.192,
+   "favourite_won": false,
+   "favourite_place": 5,
+   "winner": "Dominic Hartley",
+   "winner_time": "6:03.2",
+   "winner_p_win": 0.191,
+   "winner_pred_rank": 2,
+   "podium": [
+    {
+     "name": "Dominic Hartley",
+     "time": "6:03.2",
+     "pred_podium": 0.493
+    },
+    {
+     "name": "Harvey Orskov",
+     "time": "6:04.2",
+     "pred_podium": 0.486
+    },
+    {
+     "name": "Johnny Robinson",
+     "time": "6:10.0",
+     "pred_podium": 0.492
+    }
+   ],
+   "podium_hits": 2,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.429,
+   "time_mae_s": 15.1,
+   "time_mae_n": 2
+  },
+  {
+   "category": "U23 Women",
+   "finishers": 5,
+   "entrants": 6,
+   "favourite": "Jessica Armstrong-Milburn",
+   "favourite_p_win": 0.875,
+   "favourite_won": true,
+   "favourite_place": 1,
+   "winner": "Jessica Armstrong-Milburn",
+   "winner_time": "6:48.2",
+   "winner_p_win": 0.875,
+   "winner_pred_rank": 1,
+   "podium": [
+    {
+     "name": "Jessica Armstrong-Milburn",
+     "time": "6:48.2",
+     "pred_podium": 1.0
+    },
+    {
+     "name": "Toluwani Adelaja",
+     "time": "6:52.7",
+     "pred_podium": 0.396
+    },
+    {
+     "name": "Eve Lawler",
+     "time": "7:04.6",
+     "pred_podium": 0.397
+    }
+   ],
+   "podium_hits": 2,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.6,
+   "time_mae_s": 10.1,
+   "time_mae_n": 3
+  },
+  {
+   "category": "Women",
+   "finishers": 21,
+   "entrants": 30,
+   "favourite": "Lauren Henry",
+   "favourite_p_win": 0.671,
+   "favourite_won": true,
+   "favourite_place": 1,
+   "winner": "Lauren Henry",
+   "winner_time": "6:37.1",
+   "winner_p_win": 0.671,
+   "winner_pred_rank": 1,
+   "podium": [
+    {
+     "name": "Lauren Henry",
+     "time": "6:37.1",
+     "pred_podium": 1.0
+    },
+    {
+     "name": "Katherine George",
+     "time": "6:38.8",
+     "pred_podium": 0.163
+    },
+    {
+     "name": "Finn Stratton",
+     "time": "6:39.7",
+     "pred_podium": 0.164
+    }
+   ],
+   "podium_hits": 1,
+   "not_forecast_finishers": [],
+   "rank_rho": 0.842,
+   "time_mae_s": 5.5,
+   "time_mae_n": 8
+  }
+ ]
 }
