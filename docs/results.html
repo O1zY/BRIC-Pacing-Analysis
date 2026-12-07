@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>BRIC 2026 Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a post-race report from the same analytics desk that published the forecast
+   IDEA the racecard, annotated after the race: each rower's forecast against what they actually did
+   PICTURE per-category result strip: predicted 80% range + predicted time (hollow) and actual time (solid) on one scale, in finishing order
+   COLOUR same system as the other pages: white, ink #10223a, sky band; deep blue = actual, light blue = forecast
+   TYPE Outfit + Inter
+   LAYOUT sky band (verdict + four scores vs backtest); right/wrong two-up; results strip with category tabs; GB first-timers + model versions two-up; fast day; how it was scored */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a2a);--panel:light-dark(#f5f8fb,#14223a);--ink:light-dark(#10223a,#e8eef5);--muted:light-dark(#4d5d70,#9aa8b8);
+--grid:light-dark(#e3e8ee,#24344a);--axis:light-dark(#b9c3cf,#3a4b63);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0b1b2e,#eaf4fb);
+--act:light-dark(#0f4a96,#cce3fd);--fc:light-dark(#84b9f3,#2370cd);--track:light-dark(#eef3f8,#1a2a42);--hit:light-dark(#006c10,#53c556)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:600;max-width:36ch}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+p{margin:.5em 0 0;max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.4rem)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-bottom:28px}
+.nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a[aria-current=page]{border-color:var(--skyink);font-weight:600}
+.head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:17px;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.fig-num{font-size:clamp(30px,3.4vw,42px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-lab{font-size:14px;line-height:1.35;margin-top:4px}
+.fig-bt{font-size:13px;margin-top:3px;opacity:.85}
+.sub{font-size:14px;color:var(--muted);margin:6px 0 0}
+.rule{border-top:1px solid var(--grid)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:22px}
+.card{background:var(--panel);border-radius:6px;padding:16px 18px;margin-top:12px}
+.card h3{margin-bottom:4px}
+.card p{margin:4px 0 0;font-size:15px}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.tag.ok{background:color-mix(in srgb,var(--hit) 16%,transparent);color:var(--hit)}
+.tag.miss{background:color-mix(in srgb,#e2600f 16%,transparent);color:light-dark(#a8460a,#f0894a)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
+.seg button{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--grid);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:14px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.rrow{display:grid;grid-template-columns:2.4em minmax(0,1.5fr) minmax(0,2.4fr) 5.6em 5.6em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--grid);font-size:14px}
+.rrow.h{font-size:12.5px;color:var(--muted);padding-top:0;align-items:end}
+.rrow.h .num{white-space:normal}
+.pl{font:600 15px Outfit,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.who b{font-weight:600;display:block}.who span{font-size:12.5px;color:var(--muted);display:block}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.strip{display:block;position:relative;height:30px}
+.strip .ln{position:absolute;top:14px;height:2px;background:var(--fc);opacity:.7;border-radius:2px}
+.strip .pd{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--fc);background:var(--bg)}
+.strip .ad{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--act);box-shadow:0 0 0 2px var(--bg)}
+.strip .tm{position:absolute;top:-6px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;transform:translateX(-50%)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.more{margin-top:14px;font:500 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--grid);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+.cmp{display:grid;gap:10px;margin-top:12px}
+.crow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.bars{display:grid;gap:3px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 4.6em;gap:8px;align-items:center}
+.bar .t{height:12px;background:var(--track);border-radius:2px;overflow:hidden}
+.bar .f{height:100%;border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.data th,table.data td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+table.data th{font-weight:600;color:var(--muted);font-size:13px}
+#t-ver th{white-space:normal;vertical-align:bottom;min-width:5.5em}
+.scroll{max-width:100%}
+table.data td.r,table.data th.r{text-align:right}
+table.data td.hi{font-weight:700}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:280px;z-index:9;opacity:0}
+footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.head,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rrow{grid-template-columns:1.8em minmax(0,1.3fr) 4.4em 4.4em;gap:8px}.rrow .sc{display:none}.who .ph{display:block}.crow{grid-template-columns:minmax(0,1fr)}table.data{font-size:13px}table.data th,table.data td{padding:6px 4px}}
+.who .ph{display:none;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <nav class="nav" aria-label="Pages"><a href="index.html">Pacing analysis</a><a href="predictions.html">2026 forecast</a><a href="results.html" aria-current="page">2026 results</a></nav>
+    <div class="head">
+      <div>
+        <h1 id="title">Race day: the forecast beat equal chances, but GB first-timers broke it</h1>
+        <p class="lede" id="lede">The 2026 forecast was frozen in git before the British Rowing Indoor Championships (NEC Birmingham, 5–6 December 2026), then scored against the official BRIC results for the six categories it covered.</p>
+      </div>
+      <div class="figs" id="figs"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2 id="rw-head">Two favourites delivered, the open races went to rowers the model barely knew</h2>
+  <div class="grid2">
+    <div><h3>What it got right</h3><div id="right"></div></div>
+    <div><h3>What it got wrong</h3><div id="wrong"></div></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 id="cat-head">Forecast against result, rower by rower</h2>
+  <p class="sub">In finishing order. Each rower's predicted 2k time and 80% range from before the race, against the time they actually rowed. Chances are as published; rowers who didn't start are listed at the end.</p>
+  <div class="seg" role="group" aria-label="Category" id="cats"></div>
+  <div class="legend"><span><i style="border:2px solid var(--fc);background:var(--bg)"></i>Predicted time, line = 80% range</span><span><i style="background:var(--act)"></i>Actual time</span></div>
+  <div id="strip"></div>
+  <button class="more" id="more" type="button"></button>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>Was race day typical? Close to the 36-race backtest, slightly better on podiums</h2>
+  <p class="sub">The same four scores for this championship and for the six past championships the model was tested on before publishing.</p>
+  <div class="cmp" id="cmp"></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <div class="grid2" style="margin-top:0">
+    <div>
+      <h2 style="font-size:clamp(20px,2.2vw,26px)">GB Rowing Team first-timers took 4 of the 6 open medals</h2>
+      <p class="sub">GB rowers with no BRIC result since 2023 were forecast from past GB debutants. Expected medals = the sum of their podium chances.</p>
+      <div class="cmp" id="gbdeb"></div>
+      <p class="note" id="gbdeb-note" style="margin-top:12px"></p>
+    </div>
+    <div>
+      <h2 style="font-size:clamp(20px,2.2vw,26px)">Would a different model version have done better?</h2>
+      <p class="sub">Win chances for the open medallists and favourites under each of the four versions compared before publishing. The published one is in bold.</p>
+      <div class="scroll"><table class="data" id="t-ver"></table></div>
+      <p class="note" id="ver-note" style="margin-top:10px"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 id="fast-head">A fast championship: seniors beat their predicted times</h2>
+  <p class="sub">Rowers with a BRIC result since 2023 who raced: how many beat their predicted time, and the typical gap (negative = faster than predicted).</p>
+  <div class="scroll" style="margin-top:12px"><table class="data" id="t-fast"></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>How it was scored</h2>
+  <div class="grid2">
+    <p id="how1" style="margin:0"></p>
+    <p id="how2" style="margin:0"></p>
+  </div>
+</div></section>
+</main>
+<footer class="band rule"><div class="wrap">Forecast and scoring by Ollie Hanks. Results © British Rowing / RaceCreator (ergresults.com), used for non-commercial analysis.</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{if(s==null||isNaN(s))return'–';const m=Math.floor(s/60),r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r};
+const pc=v=>v==null||isNaN(v)?'–':v>=.995?'>99%':v<.005&&v>0?'<1%':Math.round(v*100)+'%';
+const ord=n=>n+({1:'st',2:'nd',3:'rd'}[(n%100>10&&n%100<14)?0:n%10]||'th');
+const CATS=['Men','Women','U23 Men','U23 Women','U19 Boys','U19 Girls'];
+const LABEL={'Men':'Open men','Women':'Women','U23 Men':'U23 men','U23 Women':'U23 women','U19 Boys':'U19 boys','U19 Girls':'U19 girls'};
+let D=null,cat='Men',showAll=false;const tip=$('#tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+16)+'px'};
+const hideTip=()=>tip.style.opacity=0;
+const row=(c,n)=>D.categories[c].rows.find(r=>r.name===n);
+const race=c=>D.scorecard.by_race.find(r=>r.category===c);
+const winner=c=>D.categories[c].rows.find(r=>r.place===1);
+const fav=c=>row(c,race(c).favourite);   // favourite among the rowers who raced, as scored
+const rankOf=(c,r)=>{const g=D.categories[c].rows.filter(x=>x.place);return 1+g.filter(x=>x.p_win>r.p_win).length};
+
+$('#cats').innerHTML=CATS.map(c=>`<button type="button" id="cat-${c.replace(/\s/g,'')}" data-c="${c}" aria-pressed="${c===cat}">${LABEL[c]}</button>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;showAll=false;$('#cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawStrip()});
+$('#more').addEventListener('click',()=>{showAll=!showAll;drawStrip()});
+
+function drawStrip(){
+  const C=D.categories[cat],fin=C.rows.filter(r=>r.place),dns=C.rows.filter(r=>!r.place);
+  const rows=showAll?[...fin,...dns]:fin.slice(0,12);
+  const vals=rows.flatMap(r=>[r.pred_lo,r.pred_hi,r.finish].filter(v=>v!=null)).sort((a,b)=>a-b);
+  const lo=vals[0]-2,hi=vals[Math.min(vals.length-1,Math.floor(vals.length*.9))]+2;
+  const X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const w=winner(cat),f=fav(cat);
+  $('#cat-head').textContent=w.name===f.name?`${LABEL[cat]}: favourite ${w.name} won in ${fmt(w.finish)}`:`${LABEL[cat]}: ${w.name} won in ${fmt(w.finish)}; favourite ${f.name} finished ${ord(f.place)}`;
+  $('#strip').innerHTML=`<div class="rrow h"><span class="pl">#</span><span>Rower</span><span class="sc"><span class="scale"><span>${fmt(lo)}</span><span>Predicted vs actual</span><span>${fmt(hi)}</span></span></span><span class="num">Win chance</span><span class="num">Podium chance</span></div>`+
+   rows.map((r,i)=>`<div class="rrow" data-i="${i}"><span class="pl">${r.place??'–'}</span><span class="who"><b>${esc(r.name)}</b><span>${esc(r.club||'No club listed')}${r.debutant?' · first BRIC since 2023':''}</span><span class="ph">${r.finish?`${fmt(r.finish)} (predicted ${fmt(r.pred_time)})`:esc(r.status)}</span></span><span class="sc"><span class="strip"><span class="ln" style="left:${X(r.pred_lo)}%;width:${Math.max(0,X(r.pred_hi)-X(r.pred_lo))}%"></span><span class="pd" style="left:${X(r.pred_time)}%"></span>${r.finish?`<span class="ad" style="left:${X(r.finish)}%"></span><span class="tm" style="left:${Math.min(94,Math.max(6,X(r.finish)))}%">${fmt(r.finish)}</span>`:`<span class="tm" style="left:50%;color:var(--muted)">${esc(r.status==='not in results'?'withdrawn':r.status)}</span>`}</span></span><span class="num">${pc(r.p_win)}</span><span class="num">${pc(r.p_podium)}</span></div>`).join('');
+  $('#strip').querySelectorAll('.rrow[data-i]').forEach(el=>{const r=rows[+el.dataset.i];el.addEventListener('pointermove',e=>showTip(e,`<b>${esc(r.name)}</b><br>Predicted ${fmt(r.pred_time)} (80%: ${fmt(r.pred_lo)}–${fmt(r.pred_hi)})<br>${r.finish?`Rowed ${fmt(r.finish)}, ${ord(r.place)}`:esc(r.status)}<br>Pre-race: ${pc(r.p_win)} to win, ${pc(r.p_podium)} podium<br>${esc(r.basis)}`));el.addEventListener('pointerleave',hideTip)});
+  $('#more').hidden=C.rows.length<=12;$('#more').textContent=showAll?'Show top 12':`Show all ${C.rows.length} entrants (${C.finishers} finished, ${C.did_not_start} didn't)`;
+}
+
+function init(){
+  const c=D.scorecard,b=D.backtest;
+  const tiles=[[`${c.favourites_won}/${c.races}`,'favourites won',`backtest: ${b.favourite_won}/${b.races} (${pc(b.favourite_won/b.races)})`],
+    [`${c.winners_in_top3}/${c.races}`,'winners were in the model’s top 3',`backtest: ${b.winner_in_pred_top3}/${b.races} (${pc(b.winner_in_pred_top3/b.races)})`],
+    [`${c.podium_hits}/${c.podium_slots}`,'podium places named',`backtest: ${b.podium_hits}/${b.podium_slots} (${pc(b.podium_hits/b.podium_slots)})`],
+    [`+${Math.round(c.brier_skill*100)}%`,'more accurate on podiums than equal chances',`backtest: +${Math.round(b.brier_skill*100)}%`]];
+  $('#figs').innerHTML=tiles.map(([v,l,s])=>`<div><div class="fig-num">${v}</div><div class="fig-lab">${l}</div><div class="fig-bt">${s}</div></div>`).join('');
+
+  // right / wrong, from the data
+  const H=row('Women','Lauren Henry'),AM=row('U23 Women','Jessica Armstrong-Milburn'),V=row('U19 Girls','Florence Venables'),G=row('U19 Girls','Olivia Greenwell'),DH=row('U23 Men','Dominic Hartley');
+  const GF=row('Men','Harry Geffen'),K=row('Men','Josh Knight'),KG=row('Women','Katherine George'),JS=row('U19 Boys','James Spencer');
+  const gbm=D.gb_debutants.Men,gbw=D.gb_debutants.Women,fastS=D.beat_prediction.Men,fastW=D.beat_prediction.Women;
+  const kgAll=D.versions.Women?.['Katherine George']?.all_years;
+  const card=(t,ok,body)=>`<div class="card"><h3>${t}<span class="tag ${ok?'ok':'miss'}">${ok?'Called it':'Missed it'}</span></h3><p>${body}</p></div>`;
+  $('#right').innerHTML=[
+    card('Lauren Henry, women',1,`Favourite at ${pc(H.p_win)} to win and ${pc(H.p_podium)} to medal. She won in ${fmt(H.finish)}, faster than her own championship record (6:39.8, 2025).`),
+    card('Jessica Armstrong-Milburn, U23 women',1,`The model’s most confident call: ${pc(AM.p_win)} to win. She won in ${fmt(AM.finish)}, ahead of her predicted ${fmt(AM.pred_time)}.`),
+    card('U19 girls: the top two',1,`The model’s top two, ${G.name} (${pc(G.p_win)}) and ${V.name} (${pc(V.p_win)}), finished 1st and 2nd, just the other way round: ${fmt(V.finish)} to ${fmt(G.finish)}.`),
+    card('Dominic Hartley, U23 men',1,`Ranked ${ord(rankOf('U23 Men',DH))} of the rowers who started, at ${pc(DH.p_win)}, in a field where the top four were within a point of each other; he won in ${fmt(DH.finish)}.`)
+  ].join('');
+  $('#wrong').innerHTML=[
+    card('Harry Geffen, open men',0,`Won in ${fmt(GF.finish)}, inside Mohamed Sbihi’s championship record (5:41.8, 2015). With no BRIC result since 2023 the model had him at ${pc(GF.p_win)}, ranked ${ord(rankOf('Men',GF))}. Favourite ${K.name} (${pc(K.p_win)}) was ${ord(K.place)} in ${fmt(K.finish)}.`),
+    card('GB first-timers',0,`GB Rowing Team rowers with no recent BRIC result took ${gbm.actual_podium+gbw.actual_podium} of the 6 open medals (${[...gbm.medallists,...gbw.medallists].join(', ')}). The model expected about ${(gbm.expected_podium+gbw.expected_podium).toFixed(1)}.`),
+    card('Katherine George, women',0,`The 2019 Sixth Form girls champion took silver in ${fmt(KG.finish)}, ${(KG.finish-H.finish).toFixed(1)} seconds behind Henry. The published model treated her as a debutant (${pc(KG.p_win)}); the “all years” version, rejected as statistically tied on the backtest, had her at ${pc(kgAll)}.`),
+    card('James Spencer, U19 boys',0,`Won in ${fmt(JS.finish)} with no BRIC result since 2023; the model had him at ${pc(JS.p_win)}. ${D.categories['U19 Boys'].rows.filter(r=>r.debutant).length} of the ${D.categories['U19 Boys'].entrants} entrants had no recent result, so the forecast page flagged this category as low confidence before the race.`)
+  ].join('');
+
+  // today vs backtest
+  const metrics=[['Favourites won',c.favourites_won/c.races,b.favourite_won/b.races],['Winner in top 3',c.winners_in_top3/c.races,b.winner_in_pred_top3/b.races],['Podium places named',c.podium_hits/c.podium_slots,b.podium_hits/b.podium_slots],['Podium accuracy gain',c.brier_skill,b.brier_skill]];
+  const bar=(v,col,lab)=>`<div class="bar"><div class="t"><div class="f" style="width:${(v*100).toFixed(1)}%;background:var(${col})"></div></div><span class="num">${lab}</span></div>`;
+  $('#cmp').innerHTML=`<div class="legend" style="margin:0"><span><i style="background:var(--act);border-radius:2px"></i>BRIC 2026 (6 races)</span><span><i style="background:var(--fc);border-radius:2px"></i>Backtest (36 races)</span></div>`+metrics.map(([l,t,bt])=>`<div class="crow"><span>${l}</span><div class="bars">${bar(t,'--act',pc(t))}${bar(bt,'--fc',pc(bt))}</div></div>`).join('');
+
+  // GB first-timers
+  $('#gbdeb').innerHTML=[['Open men',gbm],['Women',gbw]].map(([l,g])=>`<div class="crow"><span>${l} <span class="note">(${g.entrants} GB first-timers)</span></span><div class="bars">${bar(g.expected_podium/3,'--fc',g.expected_podium.toFixed(1)+' exp.')}${bar(g.actual_podium/3,'--act',g.actual_podium+' won')}</div></div>`).join('');
+  $('#gbdeb-note').textContent=`Every GB first-timer was forecast from the same pool of past GB debutants (a predicted ${fmt(GF.pred_time)} for each man and ${fmt(KG.pred_time)} for each woman), so none could stand out individually. The model only sees BRIC results; form from other events, such as GB trials, was invisible to it.`;
+
+  // model versions
+  const V2=D.versions,L=D.variant_labels,keys=Object.keys(L),chosen=b.chosen_variant;
+  const vrows=[];['Women','Men'].forEach(cc=>Object.entries(V2[cc]||{}).forEach(([n,v])=>{const r=row(cc,n);vrows.push([cc,n,r,v])}));
+  vrows.sort((a,b)=>(a[0]===b[0]?(a[2].place||99)-(b[2].place||99):a[0]==='Women'?-1:1));
+  $('#t-ver').innerHTML=`<tr><th>Rower</th><th class="r">Finished</th>${keys.map(k=>`<th class="r">${esc(L[k])}</th>`).join('')}</tr>`+vrows.map(([cc,n,r,v])=>{const best=Math.max(...keys.map(k=>v[k]??0));return`<tr><td>${esc(n)} <span class="note">${LABEL[cc]}</span></td><td class="r">${r.place?ord(r.place):'–'}</td>${keys.map(k=>`<td class="r ${k===chosen?'hi':''}">${pc(v[k])}</td>`).join('')}</tr>`}).join('');
+  $('#ver-note').textContent=`No version saw Geffen coming (none above ${pc(Math.max(...keys.map(k=>V2.Men['Harry Geffen'][k])))}). The “all years” version would have rated Katherine George much higher, but it also rated Lauren Henry lower (${pc(V2.Women['Lauren Henry'].all_years)}). The tie on the backtest still holds; this race is one data point in favour of keeping older junior titles as form.`;
+
+  // fast championship
+  const BP=D.beat_prediction;
+  $('#t-fast').innerHTML=`<tr><th>Category</th><th class="r">Beat predicted time</th><th class="r">Typical gap</th></tr>`+CATS.filter(k=>BP[k]).map(k=>`<tr><td>${LABEL[k]}</td><td class="r">${BP[k].faster} of ${BP[k].n}</td><td class="r">${BP[k].median_diff_s>0?'+':'−'}${Math.abs(BP[k].median_diff_s).toFixed(1)}s</td></tr>`).join('');
+  $('#fast-head').textContent=`A fast championship: ${fastS.faster+fastW.faster} of ${fastS.n+fastW.n} senior returners beat their predicted times`;
+
+  // how it was scored
+  const url=`https://github.com/O1zY/BRIC-Pacing-Analysis/commit/${D.frozen_commit}`;
+  $('#how1').innerHTML=`The forecast scored here is exactly the one published before racing: git commit <a href="${url}">${esc(D.frozen_commit)}</a>. Results are the official BRIC rankings for the six categories, saved in the repository; rowers on a dead heat share the place. ${c.not_started} forecast entrants didn’t start, so win and podium chances are rescaled over the ${c.finishers} rowers who did before scoring.`;
+  $('#how2').textContent=`Podium accuracy uses the Brier score (the average squared gap between predicted podium chance and what happened): ${c.brier.toFixed(4)} for the model against ${c.brier_naive.toFixed(4)} for giving every finisher an equal chance. Winner log loss is ${c.winner_logloss.toFixed(2)} against ${c.winner_logloss_naive.toFixed(2)} for equal chances. Six races is a small sample: the 2025 trial run on the same pipeline got 1 of 6 favourites.`;
+  drawStrip();
+}
+fetch('results.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#lede').textContent='Could not load results.json. Serve this folder over HTTP rather than opening the file directly.'});
+}
+</script>
+</body>
+</html>

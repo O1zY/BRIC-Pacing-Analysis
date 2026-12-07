@@ -4,7 +4,7 @@ How do people pace a 2000m ergo race, and does it decide who wins?
 
 This project scrapes every 500m split, stroke rate and finishing place from the **British Rowing Indoor Championships (BRIC)** 2000m events and analyses pacing across 816 finishers from the in-person championships of 2018, 2023, 2024 and 2025.
 
-**Live dashboard:** https://o1zy.github.io/BRIC-Pacing-Analysis/ (source: `docs/index.html`) (filter by year, age group, sex and weight). **2026 forecast:** `docs/predictions.html`. Serve it with `python -m http.server --directory docs` and open http://localhost:8000, or publish `docs/` with GitHub Pages.
+**Live dashboard:** https://o1zy.github.io/BRIC-Pacing-Analysis/ (source: `docs/index.html`) (filter by year, age group, sex and weight). **2026 forecast:** `docs/predictions.html`. **2026 results:** `docs/results.html`. Serve it with `python -m http.server --directory docs` and open http://localhost:8000, or publish `docs/` with GitHub Pages.
 
 ![Pacing profile](assets/images/02-pacing-profile.png)
 
@@ -91,6 +91,23 @@ How the chosen version performs:
 
 **Race-day scoring:** `src/score_forecast.py` grades the forecast exactly as committed before racing against the official results (`--dry-run` tests it on 2025).
 
+## 2026 results: how the forecast did
+
+`docs/results.html` ([live](https://o1zy.github.io/BRIC-Pacing-Analysis/results.html)) scores the forecast exactly as published before racing (commit [`068e847`](https://github.com/O1zY/BRIC-Pacing-Analysis/commit/068e847)) against the official BRIC 2026 results, rower by rower. 118 forecast entrants finished and 44 didn't start; chances are rescaled over the rowers who raced, and rowers on a dead heat share the place.
+
+| | BRIC 2026 (6 races) | Backtest (36 races) |
+|---|---|---|
+| Favourites won | 2 of 6 | 14 of 36 |
+| Winner in the model's top 3 | 4 of 6 | 22 of 36 |
+| Podium places named | 9 of 18 | 43 of 108 |
+| Podium Brier score vs equal chances | 0.0914 vs 0.1145 (+20%) | +17% |
+
+- **Called it:** Lauren Henry (59% favourite) won the women's race in 6:37.1, and Jessica Armstrong-Milburn (87%) won U23 women.
+- **Missed it:** Harry Geffen won the open men's race in 5:40.4 from 3% (favourite Josh Knight was 2nd). GB Rowing Team rowers with no BRIC result since 2023 took 4 of the 6 open medals, against about 2.4 expected.
+- **A fast championship:** 22 of 23 senior rowers with a recent BRIC result beat their predicted time, typically by about 5 seconds.
+
+`src/results_report.py` builds `docs/results.json` for the page, including what the three unchosen model versions would have said.
+
 ## Data
 
 | Year | Source | Used for |
@@ -142,6 +159,7 @@ src/
   scrape_entries_2026.py BRIC 2026 entry lists -> entries_2026.csv
   predict.py             forecast model, backtest and simulation -> docs/predictions.json
   score_forecast.py      grades the frozen forecast against the real results
+  results_report.py      forecast vs results, rower by rower -> docs/results.json
   verify_claims.py       checks every number quoted in README and post drafts against the data
   capture_images.js      PNG exports of dashboard sections (Playwright)
 docs/                    interactive dashboard (static, GitHub Pages ready)
@@ -160,10 +178,12 @@ python scrape_history.py        # also runs parse_legacy.py and scrape_virtual.p
 python scrape_entries_2026.py
 python predict.py
 python export_web.py
+python score_forecast.py --saved  # after the championships: score the frozen forecast
+python results_report.py
 python verify_claims.py         # every quoted figure matches the data
 ```
 
-The dashboard is published with GitHub Pages from `main` → `/docs`: https://o1zy.github.io/BRIC-Pacing-Analysis/ (forecast: https://o1zy.github.io/BRIC-Pacing-Analysis/predictions.html). `capture_images.js` is optional and needs Node.js with Playwright.
+The dashboard is published with GitHub Pages from `main` → `/docs`: https://o1zy.github.io/BRIC-Pacing-Analysis/ (forecast: https://o1zy.github.io/BRIC-Pacing-Analysis/predictions.html; results: https://o1zy.github.io/BRIC-Pacing-Analysis/results.html). `capture_images.js` is optional and needs Node.js with Playwright.
 
 Raw pages are cached in `data/raw/`, so re-runs don't hit the results sites again.
 

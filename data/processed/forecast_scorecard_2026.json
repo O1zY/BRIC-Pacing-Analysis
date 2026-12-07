@@ -3,52 +3,52 @@
  "frozen_commit": "068e847",
  "status": "scored",
  "races": 6,
- "finishers": 116,
+ "finishers": 118,
  "favourites_won": 2,
  "winners_in_top3": 4,
  "podium_hits": 9,
  "podium_slots": 18,
- "brier": 0.093,
- "brier_naive": 0.1164,
- "brier_skill": 0.201,
- "winner_logloss": 1.672,
- "winner_logloss_naive": 2.757,
- "not_started": 46,
+ "brier": 0.0914,
+ "brier_naive": 0.1145,
+ "brier_skill": 0.202,
+ "winner_logloss": 1.676,
+ "winner_logloss_naive": 2.768,
+ "not_started": 44,
  "by_race": [
   {
    "category": "Men",
-   "finishers": 31,
+   "finishers": 33,
    "entrants": 46,
    "favourite": "Josh Knight",
-   "favourite_p_win": 0.295,
+   "favourite_p_win": 0.287,
    "favourite_won": false,
    "favourite_place": 2,
    "winner": "Harry Geffen",
    "winner_time": "5:40.4",
-   "winner_p_win": 0.03,
+   "winner_p_win": 0.029,
    "winner_pred_rank": 15,
    "podium": [
     {
      "name": "Harry Geffen",
      "time": "5:40.4",
-     "pred_podium": 0.097
+     "pred_podium": 0.093
     },
     {
      "name": "Josh Knight",
      "time": "5:43.0",
-     "pred_podium": 0.607
+     "pred_podium": 0.586
     },
     {
      "name": "Tom Digby",
      "time": "5:44.4",
-     "pred_podium": 0.101
+     "pred_podium": 0.098
     }
    ],
    "podium_hits": 1,
    "not_forecast_finishers": [],
-   "rank_rho": 0.804,
+   "rank_rho": 0.808,
    "time_mae_s": 5.9,
-   "time_mae_n": 13
+   "time_mae_n": 15
   },
   {
    "category": "U19 Boys",

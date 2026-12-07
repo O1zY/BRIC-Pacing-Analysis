@@ -22,10 +22,21 @@ readme = (ROOT / "README.md").read_text()
 post = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) > 1 else None
 q = pd.read_csv(P / "data_quality_report.csv", index_col=0)["count"]
 w = json.loads((ROOT / "docs" / "winners.json").read_text())
+res = json.loads((ROOT / "docs" / "results.json").read_text())
+sc, rc = res["scorecard"], res["categories"]
 
 
 def pc(x):
     return f"{round(x * 100)}%"
+
+
+def t(sec):
+    m_, s_ = divmod(sec, 60)
+    return f"{int(m_)}:{s_:04.1f}"
+
+
+def got(cat, name):
+    return next(r for r in rc[cat]["rows"] if r["name"] == name)
 
 
 def who(name, col="p_win"):
@@ -84,6 +95,20 @@ checks = [
     ("other debutant men", m["debutant_priors"]["Men"]["median"], [readme]),
     ("entrants", f"{len(pred)} entrants", [post]),
     ("coverage", pc((pred["n_prior_results"] > 0).mean()), [readme]),
+    # 2026 results (frozen forecast vs official results)
+    ("results favourites", f"{sc['favourites_won']} of {sc['races']}", [readme]),
+    ("results top3", f"{sc['winners_in_top3']} of {sc['races']}", [readme]),
+    ("results podium", f"{sc['podium_hits']} of {sc['podium_slots']}", [readme, post]),
+    ("results brier", f"{sc['brier']:.4f} vs {sc['brier_naive']:.4f}", [readme]),
+    ("results skill", f"{round(sc['brier_skill'] * 100)}%", [readme, post]),
+    ("results finishers", f"{sc['finishers']} forecast entrants finished and {sc['not_started']} didn't", [readme]),
+    ("Henry time", t(got("Women", "Lauren Henry")["finish"]), [readme, post]),
+    ("Geffen time", t(got("Men", "Harry Geffen")["finish"]), [readme, post]),
+    ("Geffen chance", pc(got("Men", "Harry Geffen")["p_win"]), [readme, post]),
+    ("GB debutant medals", f"{sum(g['actual_podium'] for g in res['gb_debutants'].values())} of the 6 open medals", [readme, post]),
+    ("GB debutant expected", f"{sum(g['expected_podium'] for g in res['gb_debutants'].values()):.1f}", [readme]),
+    ("seniors faster", "{} of {}".format(*[sum(res['beat_prediction'][c][k] for c in ('Men', 'Women')) for k in ('faster', 'n')]), [readme, post]),
+    ("George all-years", pc(res["versions"]["Women"]["Katherine George"]["all_years"]), [post]),
 ]
 bad = 0
 for name, text, docs in checks:

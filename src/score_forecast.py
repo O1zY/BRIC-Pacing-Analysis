@@ -37,7 +37,7 @@ BRIC26 = {"BRIC Open 2000m": "Men", "BRIC Women 2000m": "Women", "BRIC Under 23 
 
 def parse_results(html: str) -> pd.DataFrame:
     """Works for both the pre-race list and finished results: place, name, club, finish time."""
-    rows = []
+    rows, last_place, last_finish = [], None, None
     for body in BeautifulSoup(html, "lxml").select("table tbody"):
         tr = body.find("tr", class_="rc-row")
         if tr is None:
@@ -45,10 +45,18 @@ def parse_results(html: str) -> pd.DataFrame:
         place = tr.find("td").get_text(strip=True)
         res = tr.select_one("td.rc-result")
         first = res.get_text(" ", strip=True).split(" ")[0] if res else ""
+        finish = to_seconds(first) if re.match(r"^\d+:\d{2}\.\d$", first) else None
+        if place.isdigit():
+            pl = int(place)
+        elif place == "-" and finish is not None and finish == last_finish:
+            pl = last_place           # "-" = dead heat with the rower above: same place
+        else:
+            pl = None
         rows.append({"name": body.get("data-name", "").strip(), "club": body.get("data-team", "").strip(),
-                     "place": int(place) if place.isdigit() else None,
-                     "finish": to_seconds(first) if re.match(r"^\d+:\d{2}\.\d$", first) else None,
-                     "status": "OK" if place.isdigit() else (first or place or "NA")})
+                     "place": pl, "finish": finish,
+                     "status": "OK" if pl is not None else (first or place or "NA")})
+        if pl is not None:
+            last_place, last_finish = pl, finish
     return pd.DataFrame(rows)
 
 

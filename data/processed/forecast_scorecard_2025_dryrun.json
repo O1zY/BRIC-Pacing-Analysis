@@ -45,7 +45,11 @@
     }
    ],
    "podium_hits": 1,
-   "not_forecast_finishers": [],
+   "not_forecast_finishers": [
+    "Adam Oliver",
+    "Rory Harris",
+    "Daniel Thornton"
+   ],
    "rank_rho": 0.891,
    "time_mae_s": 4.4,
    "time_mae_n": 14
@@ -80,7 +84,9 @@
     }
    ],
    "podium_hits": 0,
-   "not_forecast_finishers": [],
+   "not_forecast_finishers": [
+    "George Osborne"
+   ],
    "rank_rho": 0.438,
    "time_mae_s": 13.6,
    "time_mae_n": 13
@@ -150,7 +156,9 @@
     }
    ],
    "podium_hits": 2,
-   "not_forecast_finishers": [],
+   "not_forecast_finishers": [
+    "Teddy Sherman"
+   ],
    "rank_rho": 0.136,
    "time_mae_s": 8.0,
    "time_mae_n": 2
